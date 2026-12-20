@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>UMEDA 10s — AI Roulette &amp; Compass Guide</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,27 +16,27 @@
       theme: {
         extend: {
           colors: {
-            canvas: "#101012",
+            canvas: "#fff9ee",
             "surface-black": "#000000",
-            surface: "#252529",
-            "surface-plan": "#19191b",
-            "surface-plan-premier": "#171116",
-            "surface-control": "#1c1c1f",
-            "surface-raised": "#313032",
-            ivory: "#f7f4ef",
-            "ivory-bright": "#fcfbf9",
-            "ink-soft": "#c2c2c1",
-            "ink-muted": "#a3a3a3",
-            "hairline-soft": "#28282a",
-            hairline: "#303032",
-            "hairline-strong": "#333335",
+            surface: "#f6eee1",
+            "surface-plan": "#ffffff",
+            "surface-plan-premier": "#fff1ef",
+            "surface-control": "#f6f1e9",
+            "surface-raised": "#f3e3d3",
+            ivory: "#203e3c",
+            "ivory-bright": "#133432",
+            "ink-soft": "#395452",
+            "ink-muted": "#52645f",
+            "hairline-soft": "#e6ded1",
+            hairline: "#c5cfc8",
+            "hairline-strong": "#d7d3c8",
             "aura-pink": "#e64468",
             "aura-orange": "#e66121",
-            "accent-pink": "#fd429c",
+            "accent-pink": "#ab3726",
             "premier-pink": "#fd9fcb",
-            "tag-pink": "#421e32",
-            "tag-green": "#183526",
-            "accent-green": "#02d95c",
+            "tag-pink": "#ffe4db",
+            "tag-green": "#daf4ea",
+            "accent-green": "#006453",
           },
           fontFamily: {
             sans: ['"Inter Tight"', '"Noto Sans JP"', '"Noto Sans KR"', "sans-serif"],
@@ -49,18 +49,18 @@
   </script>
   <style>
     :root {
-      --canvas: #101012;
-      --surface-plan: #19191b;
-      --surface-plan-premier: #171116;
-      --surface-control: #1c1c1f;
-      --primary: #f7f4ef;
-      --on-primary: #101012;
+      --canvas: #fff9ee;
+      --surface-plan: #ffffff;
+      --surface-plan-premier: #fff1ef;
+      --surface-control: #f6f1e9;
+      --primary: #203e3c;
+      --on-primary: #fff9ee;
       --aura-pink: #e64468;
       --aura-orange: #e66121;
       --premier-pink: #fd9fcb;
-      --accent-green: #02d95c;
-      --hairline: #303032;
-      --hairline-soft: #28282a;
+      --accent-green: #006453;
+      --hairline: #c5cfc8;
+      --hairline-soft: #e6ded1;
     }
 
     * {
@@ -77,35 +77,107 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    /* Grainy atmospheric listening-room aura fading into #101012 */
-    .aura-backdrop {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 0;
-      overflow: hidden;
-    }
-    .aura-glow {
-      position: absolute;
-      top: -120px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(1160px, 140vw);
-      height: 620px;
+    body {
       background:
-        radial-gradient(ellipse 46% 52% at 24% 34%, rgba(218, 152, 52, 0.24) 0%, transparent 70%),
-        radial-gradient(ellipse 44% 50% at 52% 28%, rgba(230, 97, 33, 0.22) 0%, transparent 72%),
-        radial-gradient(ellipse 48% 54% at 78% 36%, rgba(230, 68, 104, 0.20) 0%, transparent 72%);
-      filter: blur(42px);
-      opacity: 0.95;
+        radial-gradient(ellipse at 10% 20%, #ffdfbc88, transparent 48%),
+        radial-gradient(ellipse at 95% 60%, #c5f1e488, transparent 45%),
+        var(--canvas);
     }
-    .aura-grain {
+
+    /* The fixed pointer and hub stay in place while the painted disc rotates. */
+    .wheel {
+      position: relative;
+      width: min(100%, 320px);
+      aspect-ratio: 1;
+      margin-inline: auto;
+      container-type: inline-size;
+      isolation: isolate;
+      border-radius: 50%;
+      background: #1b5149;
+      box-shadow: 0 6px 0 #133e38, 0 14px 24px #71482329;
+    }
+    .wheel-disc {
+      position: absolute;
+      inset: 3%;
+      border-radius: 50%;
+      border: 2cqw solid #fffdf6;
+      background:
+        repeating-conic-gradient(from -22.5deg, #fff9ec 0deg 1deg, transparent 1deg 45deg),
+        repeating-conic-gradient(from -22.5deg, #ff8368 0deg 45deg, #ffcf60 45deg 90deg,
+          #4ab8a6 90deg 135deg, #ffd1b4 135deg 180deg);
+    }
+    .wheel-disc::before {
+      content: "";
+      position: absolute;
+      inset: 2%;
+      border: 1.4cqw dotted #fffbee;
+      border-radius: 50%;
+    }
+    .wheel-disc span {
       position: absolute;
       inset: 0;
-      opacity: 0.06;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-      background-repeat: repeat;
-      background-size: 200px 200px;
+      transform: rotate(var(--angle));
+      padding-top: 8%;
+      font-size: 13cqw;
+      line-height: 1.2;
+      text-align: center;
+      color: #163f39;
+    }
+    .wheel::before {
+      content: "";
+      position: absolute;
+      z-index: 2;
+      top: -2%;
+      left: 43%;
+      width: 14%;
+      height: 15%;
+      background: #163f39;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+    }
+    .wheel::after {
+      content: "🍜";
+      position: absolute;
+      inset: 32%;
+      display: grid;
+      place-items: center;
+      font-size: 20cqw;
+      border-radius: 50%;
+      background: #fff9ee;
+      border: 1.5cqw solid #174b44;
+      box-shadow: 0 1.4cqw 0 #174b44;
+    }
+    #view-step1:not(.hidden) {
+      display: grid;
+      align-items: center;
+      gap: 28px;
+    }
+    #view-step1 .wheel { width: 132px; margin-bottom: 20px; }
+    #view-step1 h1 { font-weight: 700; letter-spacing: -.045em; }
+    #view-step2 .wheel { width: min(70vw, 38vh, 320px); }
+    #view-step2 { text-align: center; }
+    #reel-shop-name { color: #a63922; }
+    @keyframes revealPick {
+      from { opacity: .4; transform: scale(.91); }
+      65% { transform: scale(1.04); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    #spin-stage.landed .wheel::after { animation: revealPick .38s ease-out; }
+    #spin-stage.landed + div { animation: revealPick .38s ease-out; }
+    #view-step3 .compact-cover { height: 48px; background: #fff; }
+    .compact-cover img, .compact-cover img + div { display: none; }
+    #ui-eyebrow { color: #a63922; font-weight: 600; }
+    #ui-spinning-label:focus, #res-name:focus { outline: none; }
+    #brand-home-btn::before {
+      content: "";
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #fff9ee 20%, transparent 22%),
+        repeating-conic-gradient(#e95236 0deg 45deg, #ffca58 45deg 90deg, #168c7c 90deg 135deg);
+    }
+    @media (min-width: 900px) {
+      #view-step1:not(.hidden) { grid-template-columns: 1fr 1.15fr; gap: 52px; }
+      #view-step1 .wheel { width: min(26vw, 290px); margin-bottom: 36px; }
     }
 
     /* Editorial serif — strictly Light/Regular, never bold, never < 24px */
@@ -115,34 +187,17 @@
       letter-spacing: -0.025em;
     }
 
-    /* Hero Prompt Box — Suno composer surface with faint gold & pink side glow */
-    .prompt-box {
-      position: relative;
-      background: rgba(25, 25, 27, 0.72);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(255, 255, 255, 0.14);
-      border-radius: 20px;
-      box-shadow:
-        -28px 0 64px -26px rgba(218, 152, 52, 0.26),
-        28px 0 64px -26px rgba(230, 68, 104, 0.26);
-    }
-
-    /* Flat cards outlined in translucent hairline — zero drop shadows */
-    .suno-card {
-      background: var(--surface-plan);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+    .prompt-box, .suno-card, .suno-card-premier {
+      background: white;
+      border: 1px solid #e6ded1;
       border-radius: 24px;
+      box-shadow: 0 12px 34px #573a1210;
     }
-    .suno-card-premier {
-      background: var(--surface-plan-premier);
-      border: 1px solid rgba(253, 159, 203, 0.26);
-      border-radius: 24px;
-    }
+    .suno-card-premier { background: var(--surface-plan-premier); }
 
     /* Signature chromatic pill — ONLY for the Create / Spin action */
     .btn-create {
-      background: linear-gradient(90deg, #e64468 0%, #e66121 100%);
+      background: #bf3d24;
       color: #ffffff;
       border-radius: 9999px;
       font-weight: 500;
@@ -155,16 +210,16 @@
       transform: scale(0.985);
     }
 
-    /* Primary Ivory Pill */
+
     .btn-ivory {
-      background: #f7f4ef;
-      color: #101012;
+      background: #006453;
+      color: #fff;
       border-radius: 9999px;
       font-weight: 500;
       transition: background-color 0.15s ease, transform 0.15s ease;
     }
     .btn-ivory:hover {
-      background: #fcfbf9;
+      background: #004f42;
     }
     .btn-ivory:active {
       transform: scale(0.985);
@@ -173,66 +228,62 @@
     /* Ghost Pill */
     .btn-ghost {
       background: transparent;
-      color: #fcfbf9;
-      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: #133432;
+      border: 1px solid #a7beb6;
       border-radius: 9999px;
       font-weight: 500;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .btn-ghost:hover {
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.24);
+      background: #edf9f3;
+      border-color: #006453;
     }
 
     /* Prompt toolbar chips */
     .prompt-chip {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      color: #f7f4ef;
+      background: #f3fbf7;
+      border: 1px solid #abc3bc;
+      color: #203e3c;
       border-radius: 9999px;
-      height: 36px;
-      padding: 0 12px;
-      font-size: 13px;
+      padding: 6px 12px;
+      font-size: 16px;
       font-weight: 500;
       transition: background-color 0.15s ease, border-color 0.15s ease;
     }
     .prompt-chip:hover {
-      background: rgba(255, 255, 255, 0.10);
-      border-color: rgba(255, 255, 255, 0.18);
+      background: #deeee9;
+      border-color: #508679;
     }
 
     /* Segmented pill toggle */
     .seg-track {
-      background: #1c1c1f;
-      border: 1px solid #28282a;
+      background: #f6f1e9;
+      border: 1px solid #e6ded1;
       border-radius: 9999px;
       padding: 3px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 2px;
+      gap: 12px;
     }
     .seg-btn {
       border-radius: 9999px;
-      padding: 8px 6px;
-      font-size: 13px;
+      padding: 8px 3px;
+      font-size: 16px;
       font-weight: 500;
-      color: #a3a3a3;
-      transition: all 0.18s ease;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #395452;
+      transition: background-color 0.18s ease;
     }
     .seg-btn:hover {
-      color: #f7f4ef;
+      color: #203e3c;
     }
     .seg-btn.active {
-      background: #f7f4ef;
-      color: #101012;
+      background: #006453;
+      color: #fff;
     }
 
     /* Premier metallic gradient button & badge */
     .btn-premier {
-      background: linear-gradient(90deg, #fcfbf9 0%, #fd9fcb 100%);
+      background: #ffd7c4;
       color: #000000;
       border-radius: 9999px;
       font-weight: 500;
@@ -242,7 +293,7 @@
       opacity: 0.92;
     }
     .badge-premier {
-      background: linear-gradient(90deg, #fcfbf9 0%, #fd9fcb 100%);
+      background: #ffd7c4;
       color: #000000;
       border-radius: 9999px;
       font-size: 11px;
@@ -253,8 +304,8 @@
 
     /* Semantic tiny tags (20px height, 6px radius) */
     .tag-green {
-      background: #183526;
-      color: #02d95c;
+      background: #daf4ea;
+      color: #006453;
       border-radius: 6px;
       font-size: 12px;
       font-weight: 500;
@@ -265,8 +316,8 @@
       gap: 5px;
     }
     .tag-pink {
-      background: #421e32;
-      color: #fd429c;
+      background: #ffe4db;
+      color: #ab3726;
       border-radius: 6px;
       font-size: 11px;
       font-weight: 600;
@@ -309,10 +360,8 @@
     input[type="range"].suno-slider {
       -webkit-appearance: none;
       appearance: none;
-      height: 3px;
-      border-radius: 9999px;
-      background: #303032;
-      outline: none;
+      height: 48px;
+      background: linear-gradient(#8b8b90, #8b8b90) center / 100% 3px no-repeat;
     }
     input[type="range"].suno-slider::-webkit-slider-thumb {
       -webkit-appearance: none;
@@ -320,31 +369,84 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #f7f4ef;
-      border: 2px solid #101012;
+      background: #203e3c;
+      border: 2px solid #fff9ee;
       cursor: pointer;
     }
     input[type="range"].suno-slider::-moz-range-thumb {
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #f7f4ef;
-      border: 2px solid #101012;
+      background: #203e3c;
+      border: 2px solid #fff9ee;
       cursor: pointer;
+    }
+    [hidden] { display: none !important; }
+    main { overflow-wrap: anywhere; }
+    h1 { text-wrap: balance; }
+    :lang(ko) { word-break: keep-all; }
+    main :focus { scroll-margin-top: 86px; }
+    header button, main button { min-height: 48px; }
+    #lang-toggle-btn, #coupon-use-btn { font-size: 16px; }
+    #spin-btn { width: 100%; padding-block: 12px; box-shadow: 0 4px 0 #8f2a17; font-weight: 600; }
+    #open-maps-btn, #place-map-btn { text-align: center; padding-inline: 12px; }
+    #route-dialog {
+      width: min(460px, calc(100% - 28px));
+      max-height: 92dvh;
+      padding: clamp(16px, 5vw, 28px);
+      margin: auto;
+      border-radius: 26px;
+      color: var(--primary);
+      background: #fffdf8;
+      box-shadow: 0 24px 80px #103e3940;
+      overflow-wrap: anywhere;
+      overscroll-behavior: contain;
+    }
+    #route-dialog::backdrop { background: #10383270; backdrop-filter: blur(6px); }
+    html:has(#route-dialog[open]) { overflow: hidden; }
+    #route-dialog[open] { animation: revealPick .32s ease-out; }
+    #route-dialog #res-name { font-weight: 700; }
+    #result-data-note[data-status="open"] {
+      background: #daf4ea;
+      color: #005345;
+      border-color: #64ab97;
+    }
+    #result-data-note[data-status="closed"] {
+      background: #ffebe5;
+      color: #862c19;
+      border-color: #d88d79;
+    }
+    #route-dialog #route-summary > * + * { margin-top: 12px; }
+    #route-dialog #route-summary { margin-bottom: 12px; }
+    #open-maps-btn svg { flex-shrink: 0; }
+    @media (max-width: 380px) {
+      .seg-track { grid-template-columns: 1fr; border-radius: 20px; }
+      #view-step3 article, #coupon-card { min-width: 0; }
+      #coupon-card > div { flex-wrap: wrap; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #route-dialog[open], .reveal-up, .dial-pulse, #spin-stage.landed .wheel::after, #spin-stage.landed + div { animation: none; }
+      #compass-arrow-wrap { transition: none; }
+    }
+    #mood-input { border: 1px solid #52645f; border-radius: 12px; padding: 12px; }
+    #roulette-error:focus,
+    #mood-input:focus-visible, button:focus-visible, a:focus-visible, summary:focus-visible {
+      outline: 2px solid #047466;
+      outline-offset: 3px;
     }
   </style>
 </head>
 <body class="font-sans selection:bg-aura-pink/35 selection:text-ivory-bright">
-  <!-- Atmospheric grainy aura backdrop -->
-  <div class="aura-backdrop" aria-hidden="true">
-    <div class="aura-glow"></div>
-    <div class="aura-grain"></div>
-  </div>
+  <template id="wheel-template">
+    <div class="wheel" aria-hidden="true">
+      <div class="wheel-disc"></div>
+    </div>
+  </template>
 
   <!-- Top Navigation Bar (sticky, clean, 72px) -->
   <header class="sticky top-0 z-40 h-[72px] bg-canvas/80 backdrop-blur-md border-b border-hairline-soft">
     <div class="max-w-[1040px] mx-auto h-full px-5 flex items-center justify-between gap-4">
-      <button id="brand-home-btn" type="button" class="flex items-center gap-3 focus:outline-none group">
+      <button id="brand-home-btn" type="button" class="flex items-center gap-3 group">
         <span class="text-[15px] font-semibold tracking-[0.14em] text-ivory-bright uppercase">
           UMEDA 10s
         </span>
@@ -357,7 +459,7 @@
         <button
           id="lang-toggle-btn"
           type="button"
-          class="h-[33px] px-3 rounded-full border border-hairline text-ivory-bright text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-white/5 transition"
+          class="px-3 rounded-full border border-hairline text-ivory-bright text-[12px] font-medium inline-flex items-center gap-1.5 hover:bg-white/5 transition"
           aria-label="Toggle language"
         >
           <svg class="w-3.5 h-3.5 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
@@ -371,188 +473,191 @@
     </div>
   </header>
 
-  <main class="relative z-10 max-w-[1040px] mx-auto px-5 pt-10 md:pt-16 pb-20">
+  <main class="relative z-10 max-w-[1040px] mx-auto px-5 pt-6 md:pt-12 pb-10">
     <!-- STEP 1: Editorial Hero + Prompt Composer + Structured Conditions -->
-    <section id="view-step1" class="max-w-[760px] mx-auto space-y-8 reveal-up">
-      <!-- Emotional Serif Hero -->
-      <div class="text-center space-y-4">
+    <section id="view-step1" class="mx-auto reveal-up">
+      <div id="intro" class="text-center space-y-2">
         <p id="ui-eyebrow" class="text-[12px] font-medium tracking-[0.14em] uppercase text-ink-muted">
           Osaka · Umeda Listening-Room Guide
         </p>
-        <h1 class="font-editorial text-[42px] sm:text-[56px] md:text-[66px] leading-[1.08] text-ivory">
-          <span id="ui-hero-line1" class="block">迷わない梅田。</span>
-          <span id="ui-hero-line2" class="block text-ink-soft">10秒で、次の一軒へ。</span>
+        <h1 class="text-[30px] sm:text-[40px] leading-tight text-ivory">
+          <span id="ui-hero-title" class="block">梅田でお店探し</span>
         </h1>
-        <p id="ui-hero-sub" class="text-[15px] md:text-[17px] text-ink-soft max-w-[600px] mx-auto leading-relaxed" style="text-wrap: balance;">
-          今すぐ入れる営業中のお店をAIが選び、直感的な矢印と入口写真でそのまま案内します。
+        <p id="ui-hero-sub" class="text-[18px] text-ink-soft max-w-[600px] mx-auto leading-relaxed" style="text-wrap: balance;">
+          ルーレットでお店を1軒選びます。
         </p>
       </div>
 
-      <!-- Suno-style Hero Prompt Box -->
+      <!-- Search conditions -->
       <div class="prompt-box p-4 sm:p-5 space-y-4">
-        <textarea
-          id="mood-input"
-          rows="2"
-          placeholder="気分や条件をひとこと入力（例: 辛いもの、ラーメン以外、静かなカウンター）"
-          class="w-full bg-transparent text-surface-white placeholder-ink-muted text-[16px] sm:text-[18px] leading-relaxed resize-none focus:outline-none px-1"
-        ></textarea>
+        <p id="roulette-error" role="alert" tabindex="-1" class="hidden rounded-xl border border-[#ffac9c] bg-[#fff0ec] p-3 text-[18px] text-[#862c19]"></p>
+        <label id="ui-mood-label" for="mood-input" class="block text-[18px] font-semibold text-ivory"></label>
+        <p id="ui-mood-hint" class="!mt-1 text-[16px] text-ink-soft"></p>
+        <textarea id="mood-input" rows="2" aria-describedby="ui-mood-hint"
+          class="w-full bg-transparent text-ivory text-[18px] leading-relaxed resize-y"></textarea>
 
-        <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <!-- Toolbar Chips (Quick Presets + GPS) -->
-          <div class="flex flex-wrap items-center gap-2">
-            <button id="preset-solo-btn" type="button" class="prompt-chip inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <circle cx="12" cy="12" r="9"></circle>
-                <polyline points="12 7 12 12 15 15"></polyline>
-              </svg>
-              <span id="ui-preset-solo">¥1,000 · ひとり · 30分</span>
-            </button>
-            <button id="preset-party-btn" type="button" class="prompt-chip inline-flex items-center gap-1.5">
-              <svg class="w-3.5 h-3.5 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
-                <circle cx="9" cy="7" r="4"></circle>
-                <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
-                <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
-              </svg>
-              <span id="ui-preset-party">打ち上げ 5人+</span>
-            </button>
-            <button id="gps-btn" type="button" class="prompt-chip inline-flex items-center gap-1.5">
-              <span id="gps-dot" class="w-1.5 h-1.5 rounded-full bg-ink-muted"></span>
-              <span id="gps-label">梅田駅基準</span>
-            </button>
-          </div>
+        <details id="condition-details" class="rounded-xl border border-hairline bg-surface-plan px-3">
+          <summary id="ui-condition-summary" class="min-h-[48px] cursor-pointer py-2 text-[18px] font-semibold text-ivory"></summary>
+          <div class="space-y-4 py-3">
+            <div class="grid grid-cols-1 gap-5">
+              <!-- Budget -->
+              <div class="space-y-2.5">
+                <label id="ui-budget-label" class="block text-[16px] font-medium text-ink-soft">予算</label>
+                <div class="seg-track" data-group="budget" role="group" aria-labelledby="ui-budget-label">
+                  <button type="button" data-value="1000" class="seg-btn active">~¥1,000</button>
+                  <button type="button" data-value="2000" class="seg-btn">~¥2,000</button>
+                  <button type="button" data-value="any" data-i18n="budgetAny" class="seg-btn">自由</button>
+                </div>
+              </div>
 
-          <!-- Signature Create / Spin Action Pill (ONLY chromatic button) -->
-          <button
-            id="spin-btn"
-            type="button"
-            class="btn-create h-[40px] px-5 text-[15px] inline-flex items-center justify-center gap-2 w-full sm:w-auto"
-          >
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>
-            </svg>
-            <span id="ui-spin-cta">ルーレットを回す</span>
-          </button>
-        </div>
-      </div>
+              <!-- Party -->
+              <div class="space-y-2.5">
+                <label id="ui-party-label" class="block text-[16px] font-medium text-ink-soft">人数</label>
+                <div class="seg-track" data-group="party" role="group" aria-labelledby="ui-party-label">
+                  <button type="button" data-value="solo" data-i18n="partySolo" class="seg-btn active">ひとり</button>
+                  <button type="button" data-value="group" data-i18n="partyGroup" class="seg-btn">2〜4人</button>
+                  <button type="button" data-value="afterparty" data-i18n="partyAfter" class="seg-btn">5人+</button>
+                </div>
+              </div>
 
-      <!-- Structured Conditions Card (flat surface-plan + hairline border) -->
-      <div class="suno-card p-5 sm:p-6 space-y-6">
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-          <!-- Budget -->
-          <div class="space-y-2.5">
-            <label id="ui-budget-label" class="block text-[13px] font-medium text-ink-soft">予算</label>
-            <div class="seg-track" data-group="budget">
-              <button type="button" data-value="1000" class="seg-btn active">~¥1,000</button>
-              <button type="button" data-value="2000" class="seg-btn">~¥2,000</button>
-              <button type="button" data-value="any" data-i18n="budgetAny" class="seg-btn">自由</button>
+              <!-- Purpose -->
+              <div class="space-y-2.5">
+                <label id="ui-purpose-label" class="block text-[16px] font-medium text-ink-soft">時間・目的</label>
+                <div class="seg-track" data-group="purpose" role="group" aria-labelledby="ui-purpose-label">
+                  <button type="button" data-value="quick30" data-i18n="purposeQuick" class="seg-btn active">30分</button>
+                  <button type="button" data-value="cafe" data-i18n="purposeCafe" class="seg-btn">カフェ</button>
+                  <button type="button" data-value="hearty" data-i18n="purposeHearty" class="seg-btn">しっかり</button>
+                </div>
+              </div>
             </div>
-          </div>
-
-          <!-- Party -->
-          <div class="space-y-2.5">
-            <label id="ui-party-label" class="block text-[13px] font-medium text-ink-soft">人数</label>
-            <div class="seg-track" data-group="party">
-              <button type="button" data-value="solo" data-i18n="partySolo" class="seg-btn active">ひとり</button>
-              <button type="button" data-value="group" data-i18n="partyGroup" class="seg-btn">2〜4人</button>
-              <button type="button" data-value="afterparty" data-i18n="partyAfter" class="seg-btn">5人+</button>
+            <div class="flex flex-wrap items-center gap-3">
+              <button id="preset-solo-btn" type="button" class="prompt-chip inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15 15"></polyline>
+                </svg>
+                <span id="ui-preset-solo">¥1,000 · ひとり · 30分</span>
+              </button>
+              <button id="preset-party-btn" type="button" class="prompt-chip inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+                <span id="ui-preset-party">5人以上の食事</span>
+              </button>
+              <button id="gps-btn" type="button" class="prompt-chip inline-flex items-center gap-1.5">
+                <span id="gps-dot" class="w-1.5 h-1.5 rounded-full bg-ink-muted"></span>
+                <span id="gps-label">梅田駅基準</span>
+              </button>
             </div>
+            <label class="flex min-h-[48px] items-center gap-3 text-[16px] text-ink-soft">
+              <input id="force-pr-checkbox" type="checkbox" class="accent-[#ab3726] w-5 h-5 rounded" />
+              <span id="ui-force-pr-label"></span>
+            </label>
           </div>
-
-          <!-- Purpose -->
-          <div class="space-y-2.5">
-            <label id="ui-purpose-label" class="block text-[13px] font-medium text-ink-soft">時間・目的</label>
-            <div class="seg-track" data-group="purpose">
-              <button type="button" data-value="quick30" data-i18n="purposeQuick" class="seg-btn active">30分</button>
-              <button type="button" data-value="cafe" data-i18n="purposeCafe" class="seg-btn">カフェ</button>
-              <button type="button" data-value="hearty" data-i18n="purposeHearty" class="seg-btn">しっかり</button>
-            </div>
-          </div>
-        </div>
-
-        <div class="pt-4 border-t border-hairline-soft flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
-            <input id="force-pr-checkbox" type="checkbox" class="accent-[#fd429c] w-4 h-4 rounded" />
-            <span class="tag-pink">PR</span>
-            <span id="ui-force-pr-label" class="text-[13px] font-medium text-ink-soft">
-              ラッキースポット特典をデモ表示
-            </span>
-          </label>
-
-          <button
-            id="spin-btn-secondary"
-            type="button"
-            class="btn-ivory h-[48px] px-8 text-[16px] inline-flex items-center justify-center gap-2 w-full sm:w-auto"
-          >
-            <span id="ui-spin-secondary">今すぐ選ぶ</span>
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <line x1="5" y1="12" x2="19" y2="12"></line>
-              <polyline points="12 5 19 12 12 19"></polyline>
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- Quiet feature caption row -->
-      <div class="grid grid-cols-3 gap-4 pt-2 text-center border-t border-hairline-soft/60">
-        <div class="pt-4 space-y-1">
-          <p class="font-editorial text-[28px] text-ivory leading-none">10s</p>
-          <p id="ui-feat-1" class="text-[12px] text-ink-muted">AIルーレット選定</p>
-        </div>
-        <div class="pt-4 space-y-1">
-          <p class="font-editorial text-[28px] text-ivory leading-none">360°</p>
-          <p id="ui-feat-2" class="text-[12px] text-ink-muted">直感コンパス矢印</p>
-        </div>
-        <div class="pt-4 space-y-1">
-          <p class="font-editorial text-[28px] text-ivory leading-none">O2O</p>
-          <p id="ui-feat-3" class="text-[12px] text-ink-muted">PRラッキークーポン</p>
-        </div>
+        </details>
+        <p id="selected-conditions" role="status" class="text-[16px] text-ink-soft"></p>
+        <button
+          id="spin-btn"
+          type="button"
+          class="btn-create px-5 text-[18px] inline-flex items-center justify-center gap-2"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 5.8a2 2 0 0 0 1.3 1.3L21 12l-5.8 1.9a2 2 0 0 0-1.3 1.3L12 21l-1.9-5.8a2 2 0 0 0-1.3-1.3L3 12l5.8-1.9a2 2 0 0 0 1.3-1.3Z"></path>
+          </svg>
+          <span id="ui-spin-cta">ルーレットを回す</span>
+        </button>
       </div>
     </section>
 
-    <!-- STEP 2: Atmospheric Roulette Spin Stage -->
-    <section id="view-step2" class="hidden max-w-[640px] mx-auto py-8 md:py-16 reveal-up">
-      <div class="prompt-box p-8 sm:p-10 text-center space-y-8">
-        <div class="space-y-2">
-          <p id="ui-spinning-label" class="text-[11px] font-medium tracking-[0.14em] uppercase text-ink-muted">
-            Selecting open spot in Umeda
-          </p>
-          <div class="min-h-[88px] flex flex-col items-center justify-center">
-            <p id="reel-category" class="text-[12px] font-medium text-ink-muted mb-2 tracking-wide">UMEDA</p>
-            <h2 id="reel-shop-name" class="font-editorial text-[34px] sm:text-[44px] leading-[1.15] text-ivory">
-              Searching...
-            </h2>
-          </div>
-        </div>
-
-        <div class="border-t border-hairline-soft pt-5 space-y-2.5 text-left">
-          <div id="pipe-1" class="flex items-center justify-between text-[13px] text-ink-muted py-1">
-            <span class="flex items-center gap-2.5">
-              <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-accent-green"></span>
-              <span id="ui-pipe-1">Places API (New) で営業中店舗を取得</span>
-            </span>
-            <span class="font-mono text-[11px]">01</span>
-          </div>
-          <div id="pipe-2" class="flex items-center justify-between text-[13px] text-ink-muted py-1">
-            <span class="flex items-center gap-2.5">
-              <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-hairline-strong"></span>
-              <span id="ui-pipe-2">Vertex AI Gemini で最適店舗と一言を選定</span>
-            </span>
-            <span class="font-mono text-[11px]">02</span>
-          </div>
-          <div id="pipe-3" class="flex items-center justify-between text-[13px] text-ink-muted py-1">
-            <span class="flex items-center gap-2.5">
-              <span class="pipe-dot w-1.5 h-1.5 rounded-full bg-hairline-strong"></span>
-              <span id="ui-pipe-3">コンパスと入口プレビューを準備</span>
-            </span>
-            <span class="font-mono text-[11px]">03</span>
-          </div>
-        </div>
+    <!-- STEP 2: Food roulette -->
+    <section id="view-step2" class="hidden max-w-[640px] mx-auto reveal-up">
+      <h2 id="ui-spinning-label" tabindex="-1" class="text-[22px] font-semibold mb-7"></h2>
+      <div id="spin-stage"></div>
+      <div aria-hidden="true" class="mt-7 min-h-[76px]">
+        <p id="reel-category" class="text-ink-muted"></p>
+        <p id="reel-shop-name" class="text-[24px] font-semibold"></p>
       </div>
+      <button id="cancel-spin-btn" type="button" class="btn-ghost px-5 text-[18px]"></button>
     </section>
+
+    <dialog id="route-dialog" aria-labelledby="res-name" aria-describedby="result-data-note result-walk-estimate">
+      <p id="pick-title" class="mb-3 text-[18px] font-semibold text-[#a63922]"></p>
+      <form method="dialog">
+        <button id="view-details" class="w-full rounded-full bg-[#efeae1] font-semibold" type="submit"></button>
+      </form>
+    </dialog>
 
     <!-- STEP 3: Editorial Result & Precision Compass -->
     <section id="view-step3" class="hidden reveal-up space-y-6">
+      <div id="result-card" class="suno-card space-y-4 p-5">
+        <div id="route-summary" class="space-y-3">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <p id="res-category" class="text-[16px] font-medium tracking-wide text-ink-muted uppercase"></p>
+              <h2 id="res-name" tabindex="-1" class="text-[24px] sm:text-[28px] font-medium text-ivory-bright leading-tight tracking-[-0.02em]"></h2>
+              <p id="res-address" class="text-[16px] text-ink-soft inline-flex items-center gap-1.5 pt-0.5">
+                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                  <circle cx="12" cy="10" r="3"></circle>
+                </svg>
+                <span id="res-address-text"></span>
+              </p>
+            </div>
+          </div>
+          <p id="result-data-note" class="rounded-xl border border-[#bda56c] bg-[#fff5d8] p-3 text-[16px] text-ivory"></p>
+          <p id="result-language" class="text-[16px] text-ink-soft"></p>
+          <p id="map-unavailable" class="text-[16px] text-ink-soft"></p>
+          <p id="result-walk-estimate" class="text-[18px] font-semibold text-ivory"></p>
+          <a
+            id="open-maps-btn"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-ivory min-h-[48px] py-2 w-full text-[18px] inline-flex items-center justify-center gap-2"
+          >
+            <span id="ui-open-maps">Googleマップで徒歩案内</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+          <a id="place-map-btn" target="_blank" rel="noopener noreferrer"
+            class="btn-ghost min-h-[48px] py-2 w-full text-[16px] inline-flex items-center justify-center"></a>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <button
+            id="reroll-btn"
+            type="button"
+            class="btn-ghost min-h-[48px] text-[16px] inline-flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
+              <polyline points="21 3 21 9 15 9"></polyline>
+            </svg>
+            <span id="ui-reroll">もう一度回す</span>
+          </button>
+          <button
+            id="change-cond-btn"
+            type="button"
+            class="btn-ghost min-h-[48px] text-[16px] inline-flex items-center justify-center gap-1.5"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="2" y1="14" x2="6" y2="14"></line>
+              <line x1="10" y1="8" x2="14" y2="8"></line>
+              <line x1="18" y1="16" x2="22" y2="16"></line>
+            </svg>
+            <span id="ui-change-cond">条件を変える</span>
+          </button>
+        </div>
+      </div>
       <!-- Desktop 2-column listening-room grid -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         <!-- LEFT COLUMN (7 cols): Cover + AI Note + PR Premier Card + Street View & Guide -->
@@ -564,10 +669,6 @@
               <div class="absolute inset-0 bg-gradient-to-t from-surface-plan via-surface-plan/20 to-transparent"></div>
               <!-- Minimalist Top Badges -->
               <div class="absolute top-4 left-4 flex items-center gap-2">
-                <span id="res-open-badge" class="tag-green">
-                  <span class="w-1.5 h-1.5 rounded-full bg-accent-green"></span>
-                  <span id="res-open-text">営業中</span>
-                </span>
                 <span id="res-price-badge" class="text-[12px] font-medium px-2 py-0.5 rounded-[6px] bg-canvas/80 text-ivory backdrop-blur-sm border border-white/10">
                   ~¥1,000
                 </span>
@@ -580,27 +681,12 @@
             </div>
 
             <div class="p-5 sm:p-6 space-y-4">
-              <div class="flex flex-wrap items-start justify-between gap-3">
-                <div class="space-y-1">
-                  <p id="res-category" class="text-[12px] font-medium tracking-wide text-ink-muted uppercase"></p>
-                  <h2 id="res-name" class="text-[24px] sm:text-[28px] font-medium text-ivory-bright leading-tight tracking-[-0.02em]"></h2>
-                  <p id="res-address" class="text-[13px] text-ink-muted inline-flex items-center gap-1.5 pt-0.5">
-                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-                      <circle cx="12" cy="10" r="3"></circle>
-                    </svg>
-                    <span id="res-address-text"></span>
-                  </p>
-                </div>
-              </div>
-
               <!-- AI Curator Recommendation -->
               <div class="pt-4 border-t border-hairline-soft space-y-3">
                 <div class="flex items-center justify-between gap-2">
                   <span id="ui-ai-pick-label" class="text-[12px] font-medium text-ink-muted tracking-wide">
                     Vertex AI · Gemini 推薦コメント
                   </span>
-                  <span id="res-mode-pill" class="text-[11px] font-medium px-2 py-0.5 rounded-[6px] bg-surface-control text-ink-soft border border-hairline"></span>
                 </div>
                 <p id="res-catchphrase" class="text-[16px] text-ivory leading-[1.6]"></p>
                 <div id="res-vibe-tags" class="flex flex-wrap gap-2 pt-1"></div>
@@ -609,7 +695,8 @@
           </article>
 
           <!-- PR Lucky Spot Card (Suno Premier Card Aesthetic) -->
-          <article id="coupon-card" class="hidden suno-card-premier p-5 sm:p-6 space-y-4">
+          <details id="coupon-card" class="hidden suno-card-premier p-5 sm:p-6 space-y-4">
+            <summary id="ui-coupon-summary" class="min-h-[48px] cursor-pointer py-3 text-[18px] font-semibold"></summary>
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-2">
                 <span id="coupon-badge" class="badge-premier">Best Value</span>
@@ -627,13 +714,13 @@
               <code id="coupon-code" class="h-[40px] px-4 rounded-full bg-canvas/80 border border-hairline text-[12px] font-mono text-ivory inline-flex items-center justify-center tracking-wider">
                 UMEDA-GDG-DRINK
               </code>
-              <button id="coupon-use-btn" type="button" class="btn-premier h-[40px] px-6 text-[14px] flex-1">
+              <button id="coupon-use-btn" type="button" class="btn-premier px-6 text-[14px] flex-1">
                 クーポンを提示する
               </button>
             </div>
 
             <p id="coupon-pitch" class="text-[12px] text-ink-muted leading-relaxed pt-1 border-t border-premier-pink/15"></p>
-          </article>
+          </details>
 
           <!-- Street View Entrance & 3-Step Friend Guide -->
           <article class="suno-card overflow-hidden">
@@ -692,18 +779,18 @@
                 <svg viewBox="0 0 120 120" class="w-full h-full" id="compass-arrow-svg">
                   <defs>
                     <linearGradient id="arrowGrad" x1="0" y1="0" x2="0" y2="1">
-                      <stop id="arrow-stop-1" offset="0%" stop-color="#f7f4ef" />
-                      <stop id="arrow-stop-2" offset="100%" stop-color="#c2c2c1" />
+                      <stop id="arrow-stop-1" offset="0%" stop-color="#203e3c" />
+                      <stop id="arrow-stop-2" offset="100%" stop-color="#395452" />
                     </linearGradient>
                   </defs>
                   <path
                     d="M60 12 L96 90 L60 72 L24 90 Z"
                     fill="url(#arrowGrad)"
-                    stroke="#101012"
+                    stroke="#fff9ee"
                     stroke-width="2"
                     stroke-linejoin="round"
                   />
-                  <circle cx="60" cy="72" r="4.2" fill="#101012" />
+                  <circle cx="60" cy="72" r="4.2" fill="#fff9ee" />
                 </svg>
               </div>
             </div>
@@ -723,7 +810,7 @@
             <button
               id="enable-compass-btn"
               type="button"
-              class="btn-ivory h-[40px] w-full text-[14px] inline-flex items-center justify-center gap-2"
+              class="btn-ivory w-full text-[14px] inline-flex items-center justify-center gap-2"
             >
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>
@@ -732,7 +819,7 @@
                 <path d="M2 12h3"></path>
                 <path d="M19 12h3"></path>
               </svg>
-              <span id="ui-enable-compass">リアルコンパスを起動</span>
+              <span id="ui-enable-compass">スマホの向きで案内する</span>
             </button>
 
             <!-- Presentation Demo Orientation Controls -->
@@ -741,11 +828,11 @@
                 <span id="ui-demo-slider-label" class="text-ink-muted">発表デモ：向きのシミュレーション</span>
                 <span id="demo-heading-readout" class="font-mono text-ivory">0°</span>
               </div>
-              <input id="demo-heading-slider" type="range" min="0" max="360" value="0" class="suno-slider w-full" />
+              <input id="demo-heading-slider" aria-labelledby="ui-demo-slider-label" type="range" min="0" max="360" value="0" class="suno-slider w-full" />
               <button
                 id="demo-autorotate-btn"
                 type="button"
-                class="btn-ghost h-[40px] w-full text-[13px] inline-flex items-center justify-center gap-2"
+                class="btn-ghost w-full text-[13px] inline-flex items-center justify-center gap-2"
               >
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"></path>
@@ -756,60 +843,12 @@
             </div>
           </article>
 
-          <!-- Action Stack -->
-          <div class="space-y-2.5">
-            <a
-              id="open-maps-btn"
-              href="#"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="btn-ivory h-[48px] w-full text-[15px] inline-flex items-center justify-center gap-2"
-            >
-              <span id="ui-open-maps">Googleマップで詳細ルートを開く</span>
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="7" y1="17" x2="17" y2="7"></line>
-                <polyline points="7 7 17 7 17 17"></polyline>
-              </svg>
-            </a>
-
-            <div class="grid grid-cols-2 gap-2.5">
-              <button
-                id="reroll-btn"
-                type="button"
-                class="btn-create h-[40px] text-[14px] inline-flex items-center justify-center gap-1.5"
-              >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M21 12a9 9 0 1 1-2.64-6.36"></path>
-                  <polyline points="21 3 21 9 15 9"></polyline>
-                </svg>
-                <span id="ui-reroll">もう一度回す</span>
-              </button>
-              <button
-                id="change-cond-btn"
-                type="button"
-                class="btn-ghost h-[40px] text-[14px] inline-flex items-center justify-center gap-1.5"
-              >
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <line x1="4" y1="21" x2="4" y2="14"></line>
-                  <line x1="4" y1="10" x2="4" y2="3"></line>
-                  <line x1="12" y1="21" x2="12" y2="12"></line>
-                  <line x1="12" y1="8" x2="12" y2="3"></line>
-                  <line x1="20" y1="21" x2="20" y2="16"></line>
-                  <line x1="20" y1="12" x2="20" y2="3"></line>
-                  <line x1="2" y1="14" x2="6" y2="14"></line>
-                  <line x1="10" y1="8" x2="14" y2="8"></line>
-                  <line x1="18" y1="16" x2="22" y2="16"></line>
-                </svg>
-                <span id="ui-change-cond">条件を変える</span>
-              </button>
-            </div>
-          </div>
         </div>
       </div>
     </section>
 
     <!-- Minimal Footer -->
-    <footer class="mt-20 pt-6 border-t border-hairline-strong flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px] text-ink-muted">
+    <footer class="mt-10 pt-6 border-t border-hairline-strong flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-[12px] text-ink-muted">
       <div class="flex items-center gap-3">
         <span class="font-semibold tracking-[0.12em] text-ivory-bright uppercase text-[11px]">UMEDA 10s</span>
         <span>Built on Google Cloud</span>
@@ -827,17 +866,27 @@
     const I18N = {
       ja: {
         eyebrow: "Osaka · Umeda Instant Guide",
-        heroLine1: "迷わない梅田。",
-        heroLine2: "10秒で、次の一軒へ。",
-        heroSub: "今すぐ入れる営業中のお店をAIが選び、直感的な矢印と入口写真でそのまま案内します。",
-        moodPlaceholder: "気分や条件をひとこと入力（例: 辛いもの、ラーメン以外、静かなカウンター）",
+        heroTitle: "梅田でお店探し",
+        heroSub: "ルーレットでお店を1軒選びます。",
+        moodLabel: "どんなお店がいいですか？（任意）",
+        moodHint: "例：静かに食事できるお店",
+        conditionSummary: "予算・人数などを変える",
+        sampleResult: "デモ用の例です。実際の営業状況は確認していません。",
+        pickTitle: "今日のおすすめ",
+        viewDetails: "お店の詳細を見る",
+        sampleMap: "Googleマップで場所を見る（例）",
+        sampleWalk: "徒歩ルートを見る（例）",
+        openNow: "営業中",
+        closedNow: "現在は営業時間外です",
+        unverifiedHours: "営業時間は要確認",
+        couponSummary: "デモ特典を見る",
+        cancelSpin: "探すのをやめる",
         presetSolo: "¥1,000 · ひとり · 30分",
-        presetParty: "打ち上げ 5人+",
-        gpsDefault: "梅田駅基準",
+        presetParty: "5人以上の食事",
+        gpsDefault: "現在地を使う",
         gpsActive: "現在地を使用中",
-        gpsFailed: "梅田駅基準",
-        spinCta: "ルーレットを回す",
-        spinSecondary: "今すぐ選ぶ",
+        gpsFailed: "位置情報を取得できません。もう一度試す",
+        spinCta: "ルーレットで1軒選ぶ",
         budgetLabel: "予算",
         budgetAny: "自由",
         partyLabel: "人数",
@@ -849,29 +898,25 @@
         purposeCafe: "カフェ",
         purposeHearty: "しっかり",
         forcePrLabel: "ラッキースポット特典をデモ表示",
-        feat1: "AIルーレット選定",
-        feat2: "直感コンパス矢印",
-        feat3: "PRラッキークーポン",
-        spinningLabel: "Selecting open spot in Umeda",
-        pipe1: "Places API (New) で営業中店舗を取得",
-        pipe2: "Vertex AI Gemini で最適店舗と一言を選定",
-        pipe3: "コンパスと入口プレビューを準備",
-        openNow: "営業中",
+        spinningLabel: "条件に合うお店を探しています",
+        noMap: "地図を開けません。店名や住所で検索してください。",
+        otherLanguage: "お店の情報は韓国語で表示しています。",
+        placeMap: "Googleマップで場所を見る",
         walkFmt: (m) => `徒歩 ${m}分`,
-        aiPickLabel: "Vertex AI · Gemini 推薦コメント",
+        aiPickLabel: "おすすめの理由",
         compassTitle: "コンパスナビ",
         sensorDemo: "デモ操作中",
         sensorLive: "センサー連動中",
-        enableCompass: "リアルコンパスを起動",
+        enableCompass: "スマホの向きで案内する",
         compassActive: "リアルコンパス稼働中",
         compassDenied: "許可なし（スライダーで体験）",
         demoSliderLabel: "発表デモ：向きのシミュレーション",
         autoRotateStart: "360° 自動回転デモ",
         autoRotateStop: "自動回転を停止",
         streetViewBadge: "Street View · 到着時の入口イメージ",
-        friendDirTitle: "友達スタイル 3ステップ道案内",
-        openMaps: "Googleマップで詳細ルートを開く",
-        reroll: "もう一度回す",
+        friendDirTitle: "お店までの道順",
+        openMaps: "Googleマップで徒歩案内",
+        reroll: "もう一度選ぶ",
         changeCond: "条件を変える",
         dirStraight: "このまままっすぐ進む",
         dirSlightRight: "すこし右へ向きを調整",
@@ -879,22 +924,32 @@
         dirBack: "うしろ方向・くるっと反転",
         dirLeft: "左方向へ進む",
         dirSlightLeft: "すこし左へ向きを調整",
-        errorToast: "通信エラーが発生しました。もう一度お試しください。",
-        langSwitchLabel: "日本語",
+        errorMessage: "お店を選べませんでした。入力した条件は残っています。「ルーレットで1軒選ぶ」をもう一度押してください。",
+        langSwitchLabel: "한국어",
       },
       ko: {
         eyebrow: "Osaka · Umeda Instant Guide",
-        heroLine1: "고민 없는 우메다.",
-        heroLine2: "10초 만에, 지금 갈 곳으로.",
-        heroSub: "지금 바로 들어갈 수 있는 영업 중 가게를 AI가 골라 직관적인 화살표와 입구 사진으로 안내합니다.",
-        moodPlaceholder: "오늘 기분이나 조건을 한 줄로 적어보세요 (예: 매콤한 거, 라멘 말고, 조용한 곳)",
+        heroTitle: "우메다 맛집 찾기",
+        heroSub: "룰렛으로 가게 한 곳을 골라드려요.",
+        moodLabel: "어떤 가게를 찾으세요? (선택)",
+        moodHint: "예: 조용히 식사할 수 있는 곳",
+        conditionSummary: "예산과 인원 등 바꾸기",
+        sampleResult: "시연용 예시입니다. 실제 영업 여부는 확인하지 않았어요.",
+        pickTitle: "오늘의 추천 가게",
+        viewDetails: "가게 상세 보기",
+        sampleMap: "구글 지도에서 보기 (예시)",
+        sampleWalk: "도보 길찾기 (예시)",
+        openNow: "영업 중",
+        closedNow: "지금은 영업시간이 아니에요",
+        unverifiedHours: "영업시간 확인 필요",
+        couponSummary: "시연용 혜택 보기",
+        cancelSpin: "찾기 그만하기",
         presetSolo: "¥1,000 · 혼자 · 30분",
-        presetParty: "뒤풀이 5명+",
-        gpsDefault: "우메다역 기준",
+        presetParty: "5명 이상 식사",
+        gpsDefault: "현재 위치 사용하기",
         gpsActive: "현재 위치 사용 중",
-        gpsFailed: "우메다역 기준",
-        spinCta: "룰렛 돌리기",
-        spinSecondary: "지금 바로 뽑기",
+        gpsFailed: "위치를 찾지 못했어요. 다시 시도하기",
+        spinCta: "룰렛으로 한 곳 고르기",
         budgetLabel: "예산",
         budgetAny: "자유",
         partyLabel: "인원",
@@ -902,33 +957,29 @@
         partyGroup: "2~4명",
         partyAfter: "5명+",
         purposeLabel: "시간 · 목적",
-        purposeQuick: "30분 컷",
+        purposeQuick: "30분 이내",
         purposeCafe: "카페",
         purposeHearty: "든든하게",
         forcePrLabel: "PR 럭키스팟 혜택 데모 표시",
-        feat1: "AI 룰렛 선정",
-        feat2: "직관 나침반 화살표",
-        feat3: "PR 럭키 쿠폰",
-        spinningLabel: "Selecting open spot in Umeda",
-        pipe1: "Places API (New)로 영업 중 가게 조회",
-        pipe2: "Vertex AI Gemini로 최적 추천 & 멘트 작성",
-        pipe3: "나침반과 입구 미리보기 준비",
-        openNow: "영업 중",
+        spinningLabel: "조건에 맞는 가게를 찾고 있어요",
+        noMap: "지도를 열 수 없어요. 가게 이름이나 주소로 검색해 주세요.",
+        otherLanguage: "가게 정보는 일본어로 표시됩니다.",
+        placeMap: "구글 지도에서 위치 보기",
         walkFmt: (m) => `도보 ${m}분`,
-        aiPickLabel: "Vertex AI · Gemini 추천 코멘트",
+        aiPickLabel: "이 가게를 고른 이유",
         compassTitle: "나침반 내비",
         sensorDemo: "데모 조작 중",
         sensorLive: "센서 연동 중",
-        enableCompass: "실제 나침반 켜기",
+        enableCompass: "휴대전화 방향으로 길 안내 받기",
         compassActive: "실제 나침반 작동 중",
         compassDenied: "미허용 (슬라이더로 시연)",
         demoSliderLabel: "발표 데모: 방향 회전 시뮬레이션",
         autoRotateStart: "360° 자동 회전 데모",
         autoRotateStop: "자동 회전 정지",
         streetViewBadge: "Street View · 도착 시 입구 미리보기",
-        friendDirTitle: "친구 스타일 3단계 길안내",
-        openMaps: "구글 맵으로 상세 경로 열기",
-        reroll: "다시 돌리기",
+        friendDirTitle: "가게까지 가는 길",
+        openMaps: "구글 지도에서 도보 길찾기",
+        reroll: "다시 고르기",
         changeCond: "조건 바꾸기",
         dirStraight: "그대로 직진하세요",
         dirSlightRight: "살짝 오른쪽으로 방향 맞추기",
@@ -936,13 +987,14 @@
         dirBack: "반대 방향 · 뒤로 돌아보세요",
         dirLeft: "왼쪽 방향입니다",
         dirSlightLeft: "살짝 왼쪽으로 방향 맞추기",
-        errorToast: "통신 오류가 발생했습니다. 다시 시도해 주세요.",
-        langSwitchLabel: "한국어",
+        errorMessage: "가게를 고르지 못했어요. 입력한 조건은 그대로예요. ‘룰렛으로 한 곳 고르기’를 다시 눌러 주세요.",
+        langSwitchLabel: "日本語",
       },
     };
 
     const state = {
       lang: "ja",
+      activeSpin: null,
       budget: "1000",
       party: "solo",
       purpose: "quick30",
@@ -985,28 +1037,30 @@
       document.documentElement.lang = state.lang;
       const t = I18N[state.lang];
 
+      $("lang-toggle-btn").lang = state.lang === "ja" ? "ko" : "ja";
       $("lang-toggle-label").textContent = t.langSwitchLabel;
       $("ui-eyebrow").textContent = t.eyebrow;
-      $("ui-hero-line1").textContent = t.heroLine1;
-      $("ui-hero-line2").textContent = t.heroLine2;
+      $("ui-hero-title").textContent = t.heroTitle;
       $("ui-hero-sub").textContent = t.heroSub;
-      $("mood-input").placeholder = t.moodPlaceholder;
+      $("lang-toggle-btn").setAttribute("aria-label", t.langSwitchLabel);
+      $("ui-mood-label").textContent = t.moodLabel;
+      $("ui-mood-hint").textContent = t.moodHint;
+      $("ui-condition-summary").textContent = t.conditionSummary;
+      $("cancel-spin-btn").textContent = t.cancelSpin;
+      $("ui-coupon-summary").lang = state.lang;
+      $("ui-coupon-summary").textContent = t.couponSummary;
+      if (!$("roulette-error").classList.contains("hidden")) {
+        $("roulette-error").textContent = t.errorMessage;
+      }
       $("ui-preset-solo").textContent = t.presetSolo;
       $("ui-preset-party").textContent = t.presetParty;
       $("gps-label").textContent = state.origin.isGps ? t.gpsActive : t.gpsDefault;
       $("ui-spin-cta").textContent = t.spinCta;
-      $("ui-spin-secondary").textContent = t.spinSecondary;
       $("ui-budget-label").textContent = t.budgetLabel;
       $("ui-party-label").textContent = t.partyLabel;
       $("ui-purpose-label").textContent = t.purposeLabel;
       $("ui-force-pr-label").textContent = t.forcePrLabel;
-      $("ui-feat-1").textContent = t.feat1;
-      $("ui-feat-2").textContent = t.feat2;
-      $("ui-feat-3").textContent = t.feat3;
       $("ui-spinning-label").textContent = t.spinningLabel;
-      $("ui-pipe-1").textContent = t.pipe1;
-      $("ui-pipe-2").textContent = t.pipe2;
-      $("ui-pipe-3").textContent = t.pipe3;
       $("ui-ai-pick-label").textContent = t.aiPickLabel;
       $("ui-compass-title-text").textContent = t.compassTitle;
       $("sensor-status-pill").textContent = state.sensorActive ? t.sensorLive : t.sensorDemo;
@@ -1015,7 +1069,6 @@
       $("demo-autorotate-text").textContent = state.autoRotateTimer ? t.autoRotateStop : t.autoRotateStart;
       $("ui-streetview-badge").textContent = t.streetViewBadge;
       $("ui-friend-dir-title").textContent = t.friendDirTitle;
-      $("ui-open-maps").textContent = t.openMaps;
       $("ui-reroll").textContent = t.reroll;
       $("ui-change-cond").textContent = t.changeCond;
 
@@ -1024,14 +1077,14 @@
         if (t[key]) el.textContent = t[key];
       });
 
+      updateConditionsSummary();
       if (state.winner) {
-        $("res-open-text").textContent = t.openNow;
-        $("compass-walk").textContent = t.walkFmt(state.winner.walkingMinutes);
+        updateResultGuidance(state.winner, state.lastMeta);
         updateCompassVisual();
       }
     }
 
-    function showView(viewId) {
+    function showView(viewId, focusId) {
       ["view-step1", "view-step2", "view-step3"].forEach((id) => {
         const el = $(id);
         if (id === viewId) {
@@ -1043,141 +1096,266 @@
           el.classList.add("hidden");
         }
       });
-      if (viewId !== "view-step3") stopAutoRotate();
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (viewId !== "view-step3") {
+        stopAutoRotate();
+        clearInterval(state.couponTimer);
+        state.couponTimer = null;
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+      if (focusId) $(focusId).focus();
     }
 
     function setTagSelection(group, value) {
       state[group] = value;
       document.querySelectorAll(`[data-group="${group}"] .seg-btn`).forEach((btn) => {
-        btn.classList.toggle("active", btn.getAttribute("data-value") === value);
+        const selected = btn.dataset.value === value;
+        btn.classList.toggle("active", selected);
+        btn.setAttribute("aria-pressed", String(selected));
       });
     }
 
-    function setPipelineStage(stage) {
-      [1, 2, 3].forEach((n) => {
-        const row = $(`pipe-${n}`);
-        const dot = row.querySelector(".pipe-dot");
-        if (n <= stage) {
-          row.classList.remove("text-ink-muted");
-          row.classList.add("text-ivory");
-          dot.className = "pipe-dot w-1.5 h-1.5 rounded-full bg-accent-green";
-        } else {
-          row.classList.add("text-ink-muted");
-          row.classList.remove("text-ivory");
-          dot.className = "pipe-dot w-1.5 h-1.5 rounded-full bg-hairline-strong";
-        }
-      });
+    function updateConditionsSummary() {
+      const selected = [...document.querySelectorAll("[data-group] .seg-btn.active")];
+      $("selected-conditions").textContent = selected.map((button) => button.textContent.trim()).join(" · ");
     }
+
+    function googleMapUrl(value) {
+      if (!value) return null;
+      try {
+        const url = new URL(value);
+        if (url.protocol !== "https:") return null;
+        if (url.hostname === "maps.app.goo.gl" && url.pathname.length > 1) return url.href;
+        if (!["www.google.com", "google.com", "maps.google.com"].includes(url.hostname)) return null;
+        const hasLocation = ["destination", "query", "q", "cid", "place_id", "ftid"]
+          .some(key => url.searchParams.get(key)?.trim());
+        return hasLocation || /^\/maps\/(place|dir)\/[^/]+/.test(url.pathname) ? url.href : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function setMapLink(link, url) {
+      link.hidden = !url;
+      if (url) link.href = url;
+      else link.removeAttribute("href");
+    }
+
+    // Keep one accessible set of map actions in the dialog and the result card.
+    const routeDialog = $("route-dialog");
+    function showRecommendation() {
+      showView("view-step3", "res-name");
+      if (!routeDialog.showModal) return;
+      $("pick-title").after($("route-summary"));
+      routeDialog.showModal();
+      routeDialog.scrollTop = 0;
+    }
+
+    routeDialog.addEventListener("close", () => {
+      $("result-card").prepend($("route-summary"));
+      $("res-name").focus({ preventScroll: true });
+    });
+
+    function updateResultGuidance(winner, meta) {
+      const t = I18N[state.lang];
+      const sample = meta?.placesMode !== "live";
+      const note = $("result-data-note");
+      if (sample) {
+        note.dataset.status = "demo";
+        note.textContent = t.sampleResult;
+      } else if (typeof winner.openNow === "boolean") {
+        note.dataset.status = winner.openNow ? "open" : "closed";
+        note.textContent = winner.openNow ? t.openNow : t.closedNow;
+      } else {
+        note.dataset.status = "unknown";
+        note.textContent = t.unverifiedHours;
+      }
+      $("result-language").hidden = meta.lang === state.lang;
+      $("result-language").textContent = t.otherLanguage;
+      $("pick-title").textContent = t.pickTitle;
+      $("view-details").textContent = t.viewDetails;
+      const directions = googleMapUrl(winner.directionsUri);
+      let place = googleMapUrl(winner.googleMapsUri);
+      if (directions && (!place || place === directions) &&
+          Number.isFinite(winner.lat) && Number.isFinite(winner.lng)) {
+        place = `https://www.google.com/maps/search/?api=1&query=${winner.lat},${winner.lng}`;
+      }
+      const placeLabel = sample ? t.sampleMap : t.placeMap;
+      const walkLabel = sample ? t.sampleWalk : t.openMaps;
+      setMapLink($("open-maps-btn"), directions || place);
+      $("ui-open-maps").textContent = directions ? walkLabel : placeLabel;
+      setMapLink($("place-map-btn"), directions && place !== directions ? place : null);
+      $("place-map-btn").textContent = placeLabel;
+      $("map-unavailable").hidden = Boolean(directions || place);
+      $("map-unavailable").textContent = t.noMap;
+      const walk = t.walkFmt(winner.walkingMinutes);
+      const fromGps = meta.fromGps;
+      $("result-walk-estimate").textContent = state.lang === "ja"
+        ? `${fromGps ? "現在地" : "梅田駅"}から徒歩約${winner.walkingMinutes}分`
+        : `${fromGps ? "현재 위치" : "우메다역"}에서 걸어서 약 ${winner.walkingMinutes}분`;
+      $("compass-walk").textContent = walk;
+    }
+
+    function returnToConditions(focusId = "mood-input") {
+      state.activeSpin?.abort();
+      state.activeSpin = null;
+      showView("view-step1", focusId);
+    }
+
+    function applyPreset(budget, party, purpose) {
+      setTagSelection("budget", budget);
+      setTagSelection("party", party);
+      setTagSelection("purpose", purpose);
+      updateConditionsSummary();
+    }
+
+    function createWheel(container) {
+      const wheel = $("wheel-template").content.firstElementChild.cloneNode(true);
+      const disc = wheel.querySelector(".wheel-disc");
+      for (let index = 0; index < 8; index++) {
+        const mark = document.createElement("span");
+        mark.style.setProperty("--angle", (index * 45) + "deg");
+        mark.textContent = index % 2 ? "✦" : "✿";
+        disc.appendChild(mark);
+      }
+      container.prepend(wheel);
+      return disc;
+    }
+
+    createWheel($("intro"));
+    const wheelDisc = createWheel($("spin-stage"));
 
     async function runRoulette({ isReroll = false } = {}) {
+      if (state.activeSpin) return;
+      const request = new AbortController();
+      state.activeSpin = request;
+      $("roulette-error").classList.add("hidden");
       state.mood = $("mood-input").value.trim();
       state.forcePr = $("force-pr-checkbox").checked;
 
-      if (!isReroll) state.excludeIds = [];
-      else if (state.winner?.id && !state.excludeIds.includes(state.winner.id)) {
-        state.excludeIds.push(state.winner.id);
+      const requestLang = state.lang;
+      const fromGps = state.origin.isGps;
+      const excludeIds = isReroll ? [...state.excludeIds] : [];
+      if (isReroll && state.winner?.id && !excludeIds.includes(state.winner.id)) {
+        excludeIds.push(state.winner.id);
       }
 
-      showView("view-step2");
-      setPipelineStage(1);
+      showView("view-step2", "ui-spinning-label");
 
-      const placeholderSpots =
-        state.lang === "ko"
-          ? [
-              { name: "신우메다 다시노쿠라", category: "우동 · 소바" },
-              { name: "카르다몬당", category: "스파이스 카레" },
-              { name: "우메다 잇센", category: "라멘" },
-              { name: "차야마치 아카리", category: "로스터리 카페" },
-              { name: "보테후쿠", category: "철판구이" },
-            ]
-          : [
-              { name: "新梅田 だしの蔵", category: "うどん・そば" },
-              { name: "カルダモン堂", category: "スパイスカレー" },
-              { name: "梅田一閃", category: "ラーメン" },
-              { name: "茶屋町ロースタリー 灯", category: "カフェ" },
-              { name: "鉄板ぼて福", category: "お好み焼き" },
-            ];
-
-      let reelIdx = 0;
-      const preTimer = setInterval(() => {
-        const item = placeholderSpots[reelIdx % placeholderSpots.length];
-        $("reel-shop-name").textContent = item.name;
-        $("reel-category").textContent = item.category;
-        reelIdx++;
-      }, 95);
+      const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      $("reel-shop-name").textContent = "";
+      $("reel-category").textContent = "";
+      $("spin-stage").classList.remove("landed");
+      const rotation = reducedMotion ? null : wheelDisc.animate(
+        [{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }],
+        { duration: 650, iterations: Infinity }
+      );
+      let landing;
+      let reelTimer;
+      function stopWheel() {
+        rotation?.cancel();
+        landing?.cancel();
+        clearInterval(reelTimer);
+      }
+      request.signal.addEventListener("abort", stopWheel, { once: true });
 
       try {
-        const apiPromise = fetch("/api/roulette", {
+        const response = await fetch("/api/roulette", {
           method: "POST",
+          signal: request.signal,
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             budget: state.budget,
             party: state.party,
             purpose: state.purpose,
             mood: state.mood,
-            lang: state.lang,
+            lang: requestLang,
             lat: state.origin.lat,
             lng: state.origin.lng,
-            excludeIds: state.excludeIds,
+            excludeIds,
             forcePr: state.forcePr,
           }),
-        }).then((r) => {
-          if (!r.ok) throw new Error(`HTTP ${r.status}`);
-          return r.json();
         });
-
-        await new Promise((r) => setTimeout(r, 420));
-        setPipelineStage(2);
-
-        const data = await apiPromise;
-        clearInterval(preTimer);
-        setPipelineStage(3);
-
-        const pool = data.roulettePool?.length
-          ? data.roulettePool
-          : [{ name: data.winner.name, category: data.winner.category }];
-        const delays = [70, 85, 105, 130, 165, 210, 270];
-        for (let i = 0; i < delays.length; i++) {
-          const item = pool[i % pool.length];
-          $("reel-shop-name").textContent = item.name;
-          $("reel-category").textContent = item.category;
-          await new Promise((r) => setTimeout(r, delays[i]));
+        if (!response.ok) throw new Error("Recommendation request failed");
+        const data = await response.json();
+        if (request.signal.aborted) return;
+        const winner = data?.winner;
+        if (typeof winner?.name !== "string" || !winner.name.trim() ||
+            ![winner.walkingMinutes, winner.distanceMeters, winner.bearing].every(Number.isFinite) ||
+            winner.walkingMinutes < 0 || winner.distanceMeters < 0) {
+          throw new Error("Incomplete recommendation");
+        }
+        if (rotation) {
+          const candidates = Array.isArray(data.roulettePool)
+            ? data.roulettePool.filter(item => item?.name)
+            : [];
+          const winnerIndex = candidates.findIndex(item => item.id === winner.id);
+          const startAngle = (rotation.currentTime % 650) * 360 / 650;
+          const stopAngle = -45 * Math.max(0, winnerIndex);
+          const target = stopAngle + 360 * (1 + Math.ceil((startAngle - stopAngle) / 360));
+          rotation.cancel();
+          landing = wheelDisc.animate(
+            [{ transform: "rotate(" + startAngle + "deg)" }, { transform: "rotate(" + target + "deg)" }],
+            { duration: 1700, easing: "cubic-bezier(.22,.52,.28,1)", fill: "forwards" }
+          );
+          if (candidates.length > 1) {
+            let current = 0;
+            reelTimer = setInterval(() => {
+              const candidate = candidates[current++ % candidates.length];
+              $("reel-shop-name").textContent = candidate.name;
+              $("reel-category").textContent = candidate.category || "";
+            }, 250);
+          }
+          await landing.finished;
+          clearInterval(reelTimer);
+          if (request.signal.aborted) return;
+          $("spin-stage").classList.add("landed");
+          $("reel-shop-name").textContent = winner.name;
+          $("reel-category").textContent = winner.category || "";
         }
 
-        $("reel-shop-name").textContent = data.winner.name;
-        $("reel-category").textContent = data.winner.category;
-        await new Promise((r) => setTimeout(r, 380));
-
-        state.winner = data.winner;
-        state.lastMeta = data.meta;
-        renderResult(data.winner, data.meta);
-        showView("view-step3");
+        const meta = { ...data.meta, lang: requestLang, fromGps };
+        renderResult(winner, meta);
+        state.winner = winner;
+        state.lastMeta = meta;
+        state.excludeIds = excludeIds;
+        updateCompassVisual();
+        showRecommendation();
       } catch (err) {
-        clearInterval(preTimer);
+        if (request.signal.aborted) return;
         console.error(err);
-        alert(I18N[state.lang].errorToast);
-        showView("view-step1");
+        const message = $("roulette-error");
+        message.textContent = I18N[state.lang].errorMessage;
+        message.classList.remove("hidden");
+        showView("view-step1", "roulette-error");
+      } finally {
+        stopWheel();
+        if (state.activeSpin === request) state.activeSpin = null;
       }
     }
 
     function renderResult(winner, meta) {
-      const t = I18N[state.lang];
-      $("res-photo").src = winner.photoUrl;
-      $("res-streetview").src = winner.streetViewUrl;
-      $("res-open-text").textContent = t.openNow;
+      for (const id of ["res-name", "res-address", "res-category", "res-catchphrase", "res-vibe-tags", "res-friend-directions"]) {
+        $(id).lang = meta.lang;
+      }
+      const photo = $("res-photo");
+      const showPhoto = meta.placesMode === "live" && Boolean(winner.photoUrl);
+      photo.parentElement.classList.toggle("compact-cover", !showPhoto);
+      if (showPhoto) photo.src = winner.photoUrl;
+      else photo.removeAttribute("src");
+
+      const streetView = $("res-streetview");
+      streetView.parentElement.hidden = !winner.streetViewUrl;
+      if (winner.streetViewUrl) streetView.src = winner.streetViewUrl;
+      else streetView.removeAttribute("src");
       $("res-price-badge").textContent = winner.priceLabel || "~¥1,000";
       $("res-rating-badge").textContent = `★ ${Number(winner.rating || 4.2).toFixed(1)}`;
-      $("res-category").textContent = winner.category;
+      $("res-category").textContent = winner.category || "";
       $("res-name").textContent = winner.name;
-      $("res-address-text").textContent = winner.address || "Osaka / Umeda";
+      $("res-address").hidden = !winner.address;
+      $("res-address-text").textContent = winner.address || "";
       $("compass-distance").textContent = `${winner.distanceMeters}m`;
-      $("compass-walk").textContent = t.walkFmt(winner.walkingMinutes);
-      $("res-catchphrase").textContent = winner.catchphrase;
-
-      const aiTag = meta?.aiMode === "vertex-ai" ? "Vertex AI" : meta?.aiMode === "gemini-api" ? "Gemini API" : "Demo AI";
-      const placesTag = meta?.placesMode === "live" ? "Places Live" : "Mock Places";
-      $("res-mode-pill").textContent = `${placesTag} · ${aiTag}`;
+      updateResultGuidance(winner, meta);
+      $("res-catchphrase").textContent = winner.catchphrase || "";
 
       const tagsEl = $("res-vibe-tags");
       tagsEl.innerHTML = "";
@@ -1197,16 +1375,16 @@
         num.className = "font-mono text-[12px] text-ink-muted pt-0.5 shrink-0";
         num.textContent = `0${idx + 1}`;
         const copy = document.createElement("span");
-        copy.className = "text-[14px] text-ivory leading-relaxed";
+        copy.className = "text-[18px] text-ivory leading-relaxed";
         copy.textContent = step;
         li.appendChild(num);
         li.appendChild(copy);
         dirEl.appendChild(li);
       });
 
-      $("open-maps-btn").href = winner.directionsUri || winner.googleMapsUri || "https://maps.google.com";
-
       // PR Premier card
+      $("coupon-card").open = false;
+      $("coupon-card").lang = meta.lang;
       if (state.couponTimer) {
         clearInterval(state.couponTimer);
         state.couponTimer = null;
@@ -1221,11 +1399,11 @@
         const useBtn = $("coupon-use-btn");
         useBtn.textContent = winner.coupon.cta;
         useBtn.disabled = false;
-        useBtn.className = "btn-premier h-[40px] px-6 text-[14px] flex-1";
+        useBtn.className = "btn-premier px-6 text-[14px] flex-1";
         useBtn.onclick = () => {
           useBtn.textContent = winner.coupon.usedText;
           useBtn.disabled = true;
-          useBtn.className = "h-[40px] px-6 rounded-full bg-tag-green text-accent-green text-[13px] font-medium flex-1";
+          useBtn.className = "px-6 rounded-full bg-tag-green text-accent-green text-[13px] font-medium flex-1";
         };
 
         state.couponRemaining = winner.coupon.expiresInSeconds || 1800;
@@ -1245,7 +1423,6 @@
       state.deviceHeading = winner.bearing;
       $("demo-heading-slider").value = Math.round(winner.bearing);
       $("demo-heading-readout").textContent = `${Math.round(winner.bearing)}°`;
-      updateCompassVisual();
     }
 
     // Shortest-path precision compass rotation
@@ -1270,13 +1447,13 @@
       if (targetAngle <= 20 || targetAngle >= 340) {
         callout.textContent = t.dirStraight;
         callout.className = "text-[14px] font-medium text-accent-green";
-        stop1.setAttribute("stop-color", "#02d95c");
+        stop1.setAttribute("stop-color", "#006453");
         stop2.setAttribute("stop-color", "#149c4b");
         halo.style.background = "radial-gradient(circle, rgba(2,217,92,0.34) 0%, transparent 70%)";
       } else {
         callout.className = "text-[14px] font-medium text-ivory";
-        stop1.setAttribute("stop-color", "#f7f4ef");
-        stop2.setAttribute("stop-color", "#a3a3a3");
+        stop1.setAttribute("stop-color", "#203e3c");
+        stop2.setAttribute("stop-color", "#52645f");
         halo.style.background = "radial-gradient(circle, rgba(230,97,33,0.22) 0%, rgba(230,68,104,0.14) 45%, transparent 72%)";
 
         if (targetAngle > 20 && targetAngle <= 70) callout.textContent = t.dirSlightRight;
@@ -1336,7 +1513,8 @@
                 state.winner.bearing = b;
                 state.winner.walkingMinutes = w;
                 $("compass-distance").textContent = `${d}m`;
-                $("compass-walk").textContent = I18N[state.lang].walkFmt(w);
+                state.lastMeta.fromGps = true;
+                updateResultGuidance(state.winner, state.lastMeta);
                 updateCompassVisual();
               }
             },
@@ -1378,30 +1556,18 @@
         const group = btn.parentElement.getAttribute("data-group");
         const val = btn.getAttribute("data-value");
         setTagSelection(group, val);
+        updateConditionsSummary();
       });
     });
 
-    $("preset-solo-btn").addEventListener("click", () => {
-      setTagSelection("budget", "1000");
-      setTagSelection("party", "solo");
-      setTagSelection("purpose", "quick30");
-      $("mood-input").value = "";
-      runRoulette();
-    });
-
-    $("preset-party-btn").addEventListener("click", () => {
-      setTagSelection("budget", "2000");
-      setTagSelection("party", "afterparty");
-      setTagSelection("purpose", "hearty");
-      $("mood-input").value = "";
-      runRoulette();
-    });
+    $("preset-solo-btn").addEventListener("click", () => applyPreset("1000", "solo", "quick30"));
+    $("preset-party-btn").addEventListener("click", () => applyPreset("2000", "afterparty", "hearty"));
 
     $("lang-toggle-btn").addEventListener("click", () => {
       applyLanguage(state.lang === "ja" ? "ko" : "ja");
     });
 
-    $("brand-home-btn").addEventListener("click", () => showView("view-step1"));
+    $("brand-home-btn").addEventListener("click", () => returnToConditions());
 
     $("gps-btn").addEventListener("click", () => {
       const t = I18N[state.lang];
@@ -1413,7 +1579,7 @@
         (pos) => {
           state.origin = { lat: pos.coords.latitude, lng: pos.coords.longitude, isGps: true };
           $("gps-dot").className = "w-1.5 h-1.5 rounded-full bg-accent-green";
-          $("gps-label").textContent = t.gpsActive;
+          $("gps-label").textContent = I18N[state.lang].gpsActive;
         },
         () => {
           $("gps-dot").className = "w-1.5 h-1.5 rounded-full bg-ink-muted";
@@ -1424,9 +1590,12 @@
     });
 
     $("spin-btn").addEventListener("click", () => runRoulette({ isReroll: false }));
-    $("spin-btn-secondary").addEventListener("click", () => runRoulette({ isReroll: false }));
+    $("cancel-spin-btn").addEventListener("click", () => returnToConditions("mood-input"));
     $("reroll-btn").addEventListener("click", () => runRoulette({ isReroll: true }));
-    $("change-cond-btn").addEventListener("click", () => showView("view-step1"));
+    $("change-cond-btn").addEventListener("click", () => {
+      $("condition-details").open = true;
+      returnToConditions();
+    });
     $("enable-compass-btn").addEventListener("click", enableRealCompass);
 
     $("demo-heading-slider").addEventListener("input", (e) => {
@@ -1443,7 +1612,7 @@
         const res = await fetch("/api/config");
         if (!res.ok) return;
         const cfg = await res.json();
-        if (cfg.defaultCenter) {
+        if (cfg.defaultCenter && !state.origin.isGps) {
           state.origin = { ...cfg.defaultCenter, isGps: false };
         }
         const badge = $("gcp-status-badge");
@@ -1464,6 +1633,7 @@
       }
     }
 
+    applyPreset(state.budget, state.party, state.purpose);
     applyLanguage("ja");
     initConfig();
   </script>

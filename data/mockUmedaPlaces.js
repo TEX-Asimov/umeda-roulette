@@ -246,7 +246,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["2000", "any"],
     parties: ["solo", "group", "afterparty"],
     purposes: ["hearty", "quick30"],
-    keywords: ["串カツ", "大阪", "揚げ物", "ビール", "쿠시카츠", "튀김", "오사카", "맥주"],
+    keywords: ["串カツ", "大阪", "揚げ物", "쿠시카츠", "튀김", "오사카"],
     accentColor: "#F97316",
     ja: {
       name: "梅田串カツ まるサク",
@@ -264,7 +264,7 @@ export const MOCK_UMEDA_PLACES = [
       name: "우메다 쿠시카츠 마루사쿠",
       category: "쿠시카츠 · 오사카 명물",
       address: "오사카시 기타구 우메다 3-1-3 바루 요코초 B2F",
-      catchphrase: "바삭한 오사카 명물을 가볍게! 혼술 세트도 단체 모둠도 가성비 최강인 찐 로컬 맛집.",
+      catchphrase: "바삭한 오사카 명물을 가볍게! 혼밥 세트도 단체 모둠도 가성비 최강인 찐 로컬 맛집.",
       vibeTags: ["오사카 명물", "가성비 갑", "소규모 추천"],
       friendDirections: [
         "역이랑 바로 이어져 있어서 이동 스트레스 제로! 바루 요코초 표지판 따라 2분만 가.",
@@ -311,82 +311,6 @@ export const MOCK_UMEDA_PLACES = [
       ],
     },
   },
-  {
-    id: "mock-doyama-yakitori-party",
-    lat: 34.7042,
-    lng: 135.5021,
-    rating: 4.4,
-    userRatingCount: 688,
-    priceLevel: "PRICE_LEVEL_MODERATE",
-    openNow: true,
-    budgets: ["2000", "any"],
-    parties: ["afterparty", "group"],
-    purposes: ["hearty"],
-    keywords: ["居酒屋", "焼き鳥", "打ち上げ", "飲み会", "ビール", "이자카야", "야키토리", "뒤풀이", "회식", "술"],
-    accentColor: "#EC4899",
-    ja: {
-      name: "炭火やきとり 梅田ベース",
-      category: "居酒屋・焼き鳥",
-      address: "大阪市北区堂山町1-21 1F",
-      catchphrase: "ハッカソン打ち上げに最適！5〜8人で座れる広々テーブルと炭火串盛りで一気に乾杯できるお店。",
-      vibeTags: ["打ち上げ◎", "大人数OK", "炭火焼き鳥"],
-      friendDirections: [
-        "駅前のにぎやかな大通りを渡って徒歩5分、赤い提灯が並んだ横丁エリアへGO！",
-        "明るいガラス張りで中の盛り上がりがすぐ分かるよ。入口写真の暖簾をチェックしてね。",
-        "入ってすぐ「5人以上で入れますか？」と声をかければ奥のテーブル席に案内してくれそう！"
-      ],
-    },
-    ko: {
-      name: "숯불 야키토리 우메다 베이스",
-      category: "이자카야 · 야키토리",
-      address: "오사카시 기타구 도야마초 1-21 1F",
-      catchphrase: "해커톤 뒤풀이 최적! 5~8명 단체 테이블 완비, 숯불 꼬치 모둠에 바로 건배하기 좋은 핫플.",
-      vibeTags: ["뒤풀이 최적", "단체석 OK", "숯불 야키토리"],
-      friendDirections: [
-        "역 앞 큰길을 건너 5분쯤 걸어가서 빨간 등불이 줄지은 골목으로 들어가면 돼!",
-        "통유리라 안쪽 활기찬 분위기가 바로 보여. 위 사진 속 입구 노렌을 확인해 봐.",
-        "들어가자마자 '5명 이상 자리 있나요?' 물어보면 안쪽 넓은 테이블로 안내해 줄 거야!"
-      ],
-    },
-  },
-  {
-    id: "mock-grandfront-craftbeer",
-    lat: 34.7056,
-    lng: 135.4941,
-    rating: 4.5,
-    userRatingCount: 590,
-    priceLevel: "PRICE_LEVEL_MODERATE",
-    openNow: true,
-    budgets: ["any", "2000"],
-    parties: ["afterparty", "group"],
-    purposes: ["hearty", "cafe"],
-    keywords: ["クラフトビール", "バル", "ピザ", "おしゃれ", "打ち上げ", "맥주", "크래프트비어", "피자", "펍", "분위기"],
-    accentColor: "#06B6D4",
-    ja: {
-      name: "梅田ブルワリー＆キッチン",
-      category: "クラフトビール・バル",
-      address: "大阪市北区大深町4-20 北館1F",
-      catchphrase: "発表終わりのご褒美乾杯に！地元大阪クラフトビールと焼きたてピザを大人数でも楽しめる開放空間。",
-      vibeTags: ["クラフトビール", "グループ◎", "開放的"],
-      friendDirections: [
-        "駅の北側コンコースを抜けて、広い広場を右手に見ながら徒歩4分。",
-        "ウッドデッキのテラス席と入口写真のネオンサインが目に入ったら大正解！",
-        "ノンアルやソフトドリンクも充実しているから全員でワイワイ乾杯できるよ。"
-      ],
-    },
-    ko: {
-      name: "우메다 브루어리 & 키친",
-      category: "크래프트 비어 · 펍",
-      address: "오사카시 기타구 오후카초 4-20 북관 1F",
-      catchphrase: "발표 끝난 보상 건배로 최고! 오사카 로컬 수제맥주와 화덕 피자를 단체로 즐기는 쾌적한 공간.",
-      vibeTags: ["수제맥주", "단체 환영", "탁 트인 공간"],
-      friendDirections: [
-        "역 북쪽 통로를 지나 넓은 광장을 오른쪽에 두고 4분만 직진하면 돼.",
-        "우드 데크 테라스랑 위 사진 속 네온 간판이 눈에 들어오면 바로 도착!",
-        "논알콜이랑 소프트드링크도 다양해서 팀원 다 같이 부담 없이 건배하기 좋아."
-      ],
-    },
-  },
 ];
 
 export const SPONSORED_COUPONS = [
@@ -396,7 +320,7 @@ export const SPONSORED_COUPONS = [
     ja: {
       badge: "PR・ラッキースポット当選！",
       title: "ドリンク1杯無料クーポン",
-      subtitle: "今この画面をスタッフに見せるとソフトドリンク or 生ビール1杯サービス（デモ演出）",
+      subtitle: "今この画面をスタッフに見せるとソフトドリンク1杯サービス（デモ演出）",
       cta: "クーポンを提示する",
       usedText: "提示済み（デモ）— 店舗送客モデル",
       pitch: "Google Ads 地域キャンペーン × 店舗の空席時間に確率ブーストするO2O広告モデル",
@@ -404,7 +328,7 @@ export const SPONSORED_COUPONS = [
     ko: {
       badge: "PR · 럭키 스팟 당첨!",
       title: "음료 1잔 무료 쿠폰",
-      subtitle: "지금 이 화면을 직원에게 보여주면 소프트드링크 또는 생맥주 1잔 무료 (데모 연출)",
+      subtitle: "지금 이 화면을 직원에게 보여주면 소프트드링크 1잔 무료 (데모 연출)",
       cta: "쿠폰 사용하기",
       usedText: "사용 완료(데모) — 매장 방문 전환 완료",
       pitch: "Google Ads 지역 광고 × 한산한 시간대 당첨 가중치 부스트 O2O 모델",
@@ -436,14 +360,12 @@ export function filterMockPlaces({ budget = "any", party = "solo", purpose = "qu
   const moodNorm = String(mood || "").trim().toLowerCase();
   const excludeSet = new Set(Array.isArray(excludeIds) ? excludeIds : []);
 
-  const scored = MOCK_UMEDA_PLACES.map((place) => {
+  const affordable = MOCK_UMEDA_PLACES.filter(place => place.budgets.includes(budget));
+  const pool = affordable.length ? affordable : MOCK_UMEDA_PLACES;
+  const matching = pool.filter(place => place.parties.includes(party) && place.purposes.includes(purpose));
+  const candidates = matching.length ? matching : pool;
+  const scored = candidates.map((place) => {
     let score = 0;
-    if (budget === "1000") {
-      if (place.priceLevel === "PRICE_LEVEL_INEXPENSIVE") score += 8;
-      else if (place.priceLevel === "PRICE_LEVEL_MODERATE") score -= 6;
-    } else if (budget === "any" || place.budgets.includes(budget)) {
-      score += 3;
-    }
     if (place.parties.includes(party)) score += 4;
     if (place.purposes.includes(purpose)) score += 4;
     if (purpose === "quick30" && place.purposes.includes("quick30") && !place.purposes.includes("cafe")) {
@@ -469,8 +391,8 @@ export function filterMockPlaces({ budget = "any", party = "solo", purpose = "qu
   scored.sort((a, b) => b.score - a.score);
 
   const notExcluded = scored.filter((item) => !excludeSet.has(item.place.id));
-  const primaryPool = notExcluded.length >= 3 ? notExcluded : scored;
+  const primaryPool = notExcluded.length > 0 ? notExcluded : scored;
 
-  // Return top 7 candidates so the roulette always looks lively
-  return primaryPool.slice(0, Math.min(7, primaryPool.length)).map((item) => item.place);
+  const bestScore = primaryPool[0].score;
+  return primaryPool.filter(item => item.score >= bestScore - 3).map(item => item.place);
 }

@@ -23,6 +23,7 @@ const USE_ENTERPRISE = process.env.GOOGLE_GENAI_USE_ENTERPRISE !== "false";
 const VERTEX_AI_API_KEY = (process.env.VERTEX_AI_API_KEY || "").trim();
 const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY || "").trim();
 const GEMINI_MODEL = (process.env.GEMINI_MODEL || "gemini-4-hydrogen").trim();
+const GEMINI_FAST_MODEL = (process.env.GEMINI_FAST_MODEL || "gemini-3.5-flash-lite").trim();
 const GEMINI_THINKING_LEVEL = (process.env.GEMINI_THINKING_LEVEL || "").trim();
 const CLOUD_RUN_REGION = (process.env.CLOUD_RUN_REGION || "asia-northeast2").trim();
 
@@ -31,6 +32,24 @@ function resolveThinkingLevel(model) {
   const m = String(model || "").toLowerCase();
   if (m.startsWith("gemini-4") || m.startsWith("gemini-3.8")) return "low";
   return "minimal";
+}
+
+function getGeminiModelOrder() {
+  return [...new Set([GEMINI_FAST_MODEL, GEMINI_MODEL].filter(Boolean))];
+}
+
+async function withTimeout(promise, ms, label) {
+  let timer = null;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`${label} timed out after ${ms}ms`)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
 }
 
 // --- Credit-Saving In-Memory TTL Caches ---
@@ -293,7 +312,7 @@ function buildSearchQuery({ budget, party, purpose, mood, lang }) {
   if (purpose === "cafe") {
     parts.push("カフェ 静か");
   } else if (party === "afterparty") {
-    parts.push("居酒屋 打ち上げ 大人数");
+    parts.push("レストラン 大人数 食事");
   } else if (party === "solo") {
     parts.push("一人 ご飯");
   } else {
@@ -351,6 +370,7 @@ async function callPlacesSearchText({
         "places.userRatingCount",
         "places.priceLevel",
         "places.primaryTypeDisplayName",
+        "places.primaryType",
         "places.currentOpeningHours.openNow",
         "places.photos.name",
         "places.googleMapsUri",
@@ -425,6 +445,7 @@ async function fetchLivePlaces({ budget, party, purpose, mood, lat, lng, lang })
 
   const normalized = places
     .filter((p) => p?.location?.latitude && p?.location?.longitude)
+    .filter((p) => /(^|_)(restaurant|cafe|coffee_shop|bakery|food_court)$/.test(p.primaryType))
     .map((p) => {
       const pLat = p.location.latitude;
       const pLng = p.location.longitude;
@@ -446,7 +467,7 @@ async function fetchLivePlaces({ budget, party, purpose, mood, lat, lng, lang })
         userRatingCount: p.userRatingCount ?? 0,
         priceLevel: p.priceLevel || "",
         priceLabel: formatPriceLabel(p.priceLevel, lang),
-        openNow: p.currentOpeningHours?.openNow ?? true,
+        openNow: p.currentOpeningHours?.openNow ?? null,
         editorialSummary: p.editorialSummary?.text || "",
         distanceMeters: dist,
         walkingMinutes: walkMin,
@@ -487,7 +508,7 @@ function normalizeMockPlace(place, origin, lang) {
     userRatingCount: place.userRatingCount,
     priceLevel: place.priceLevel,
     priceLabel: formatPriceLabel(place.priceLevel, lang),
-    openNow: true,
+    openNow: null,
     editorialSummary: "",
     distanceMeters: dist,
     walkingMinutes: walkMin,
@@ -548,53 +569,63 @@ async function pickWithGemini({ candidates, conditions, lang }) {
   };
 
   const prompt = [
-    `Local guide AI for "Umeda 10s Roulette" (Osaka). Pick the single BEST candidate for: budget=${conditions.budget}, party=${conditions.party}, purpose=${conditions.purpose}, mood="${conditions.mood || "none"}".`,
+    `Recommend meals and cafes only. Do not suggest alcohol or claim that a venue is open or has free seats. Local guide AI for "Umeda 10s Roulette" (Osaka). Pick the single BEST candidate for: budget=${conditions.budget}, party=${conditions.party}, purpose=${conditions.purpose}, mood="${conditions.mood || "none"}".`,
     `Language: ${langName}.`,
     `Rules for friendDirections: NEVER use compass words (北/南/東/西/북/남/동/서/north/south/east/west). Write 3 short casual steps: (1) walk ~X min following the arrow, (2) landmark/area cue from the address, (3) match the Street View entrance photo above and step in.`,
     `Candidates: ${JSON.stringify(compactList)}`,
   ].join("\n");
 
-  const thinkingLevel = resolveThinkingLevel(GEMINI_MODEL);
+  const modelOrder = getGeminiModelOrder();
   let lastErr = null;
-  for (const { client, mode } of clientCandidates) {
-    try {
-      const interaction = await client.interactions.create({
-        model: GEMINI_MODEL,
-        input: prompt,
-        generation_config: { thinking_level: thinkingLevel },
-        response_format: {
-          type: "text",
-          mime_type: "application/json",
-          schema,
-        },
-      });
+  for (const model of modelOrder) {
+    const thinkingLevel = resolveThinkingLevel(model);
+    const timeoutMs = model === GEMINI_FAST_MODEL ? 8000 : 12000;
+    for (const { client, mode } of clientCandidates) {
+      try {
+        const interaction = await withTimeout(
+          client.interactions.create({
+            model,
+            input: prompt,
+            store: false,
+            generation_config: { thinking_level: thinkingLevel },
+            response_format: {
+              type: "text",
+              mime_type: "application/json",
+              schema,
+            },
+          }),
+          timeoutMs,
+          `Gemini ${model}`
+        );
 
-      const rawText = String(interaction.output_text || "").trim();
-      const cleaned = rawText
-        .replace(/^```json\s*/i, "")
-        .replace(/^```\s*/i, "")
-        .replace(/```\s*$/i, "")
-        .trim();
+        const rawText = String(interaction.output_text || "").trim();
+        const cleaned = rawText
+          .replace(/^```json\s*/i, "")
+          .replace(/^```\s*/i, "")
+          .replace(/```\s*$/i, "")
+          .trim();
 
-      const parsed = JSON.parse(cleaned);
-      const idx = Number.isInteger(parsed.selectedIndex)
-        ? Math.max(0, Math.min(candidates.length - 1, parsed.selectedIndex))
-        : 0;
+        const parsed = JSON.parse(cleaned);
+        const idx = Number.isInteger(parsed.selectedIndex)
+          ? Math.max(0, Math.min(candidates.length - 1, parsed.selectedIndex))
+          : 0;
 
-      return {
-        selectedIndex: idx,
-        catchphrase: String(parsed.catchphrase || "").trim(),
-        vibeTags: Array.isArray(parsed.vibeTags)
-          ? parsed.vibeTags.map((t) => String(t).trim()).filter(Boolean).slice(0, 3)
-          : [],
-        friendDirections: Array.isArray(parsed.friendDirections)
-          ? parsed.friendDirections.map((d) => String(d).trim()).filter(Boolean).slice(0, 3)
-          : [],
-        aiMode: mode,
-      };
-    } catch (err) {
-      lastErr = err;
-      console.warn(`[Gemini auth fallback: ${mode}]`, err.message);
+        return {
+          selectedIndex: idx,
+          catchphrase: String(parsed.catchphrase || "").trim(),
+          vibeTags: Array.isArray(parsed.vibeTags)
+            ? parsed.vibeTags.map((t) => String(t).trim()).filter(Boolean).slice(0, 3)
+            : [],
+          friendDirections: Array.isArray(parsed.friendDirections)
+            ? parsed.friendDirections.map((d) => String(d).trim()).filter(Boolean).slice(0, 3)
+            : [],
+          aiMode: mode,
+          aiModel: model,
+        };
+      } catch (err) {
+        lastErr = err;
+        console.warn(`[Gemini fallback: ${mode}/${model}]`, err.message);
+      }
     }
   }
 
@@ -619,7 +650,7 @@ function buildFallbackCopy(winner, conditions, lang) {
 
   if (lang === "ko") {
     return {
-      catchphrase: `지금 바로 갈 수 있는 우메다 ${winner.category}! 평점 ★${winner.rating}, 도보 ${winner.walkingMinutes}분으로 고민 끝.${moodBit}`,
+      catchphrase: `우메다 ${winner.category}! 평점 ★${winner.rating}, 도보 ${winner.walkingMinutes}분으로 고민 끝.${moodBit}`,
       vibeTags: [winner.priceLabel, `도보 ${winner.walkingMinutes}분`, `★ ${winner.rating}`],
       friendDirections: [
         `화면 위 큰 화살표 방향으로 가볍게 ${winner.walkingMinutes}분(${winner.distanceMeters}m)만 걸어가 봐.`,
@@ -630,7 +661,7 @@ function buildFallbackCopy(winner, conditions, lang) {
   }
 
   return {
-    catchphrase: `今すぐ行ける梅田の${winner.category}！評価★${winner.rating}、徒歩${winner.walkingMinutes}分で迷いゼロ。${moodBit}`,
+    catchphrase: `梅田の${winner.category}！評価★${winner.rating}、徒歩${winner.walkingMinutes}分で迷いゼロ。${moodBit}`,
     vibeTags: [winner.priceLabel, `徒歩${winner.walkingMinutes}分`, `★ ${winner.rating}`],
     friendDirections: [
       `画面の矢印に従って、まずは気軽に${winner.walkingMinutes}分（${winner.distanceMeters}m）歩こう。`,
@@ -650,7 +681,8 @@ app.get("/api/health", (_req, res) => {
     ok: true,
     region: CLOUD_RUN_REGION,
     model: GEMINI_MODEL,
-    thinkingLevel: resolveThinkingLevel(GEMINI_MODEL),
+    fastModel: GEMINI_FAST_MODEL,
+    thinkingLevel: resolveThinkingLevel(GEMINI_FAST_MODEL),
     timestamp: new Date().toISOString(),
   });
 });
@@ -661,7 +693,8 @@ app.get("/api/config", (_req, res) => {
     streetViewLive: Boolean(GOOGLE_MAPS_API_KEY),
     aiMode: detectAiMode(),
     model: GEMINI_MODEL,
-    thinkingLevel: resolveThinkingLevel(GEMINI_MODEL),
+    fastModel: GEMINI_FAST_MODEL,
+    thinkingLevel: resolveThinkingLevel(GEMINI_FAST_MODEL),
     region: CLOUD_RUN_REGION,
     defaultCenter: UMEDA_CENTER,
   });
@@ -740,41 +773,43 @@ app.get("/api/gcp-check", async (_req, res) => {
         hint: "Set GOOGLE_CLOUD_PROJECT (Vertex AI on Cloud Run) or VERTEX_AI_API_KEY / GEMINI_API_KEY",
       };
     }
-    const thinkingLevel = resolveThinkingLevel(GEMINI_MODEL);
+    const modelOrder = getGeminiModelOrder();
     let lastErr = null;
     let lastMode = candidates[0].mode;
-    for (const { client, mode } of candidates) {
-      lastMode = mode;
-      let timer = null;
-      try {
-        const result = await Promise.race([
-          client.interactions.create({
-            model: GEMINI_MODEL,
-            input: "Reply with OK only.",
-            generation_config: { thinking_level: thinkingLevel },
-          }),
-          new Promise((_, reject) => {
-            timer = setTimeout(() => reject(new Error("Gemini probe timed out after 10s")), 10000);
-          }),
-        ]);
-        return {
-          status: "ok",
-          mode,
-          model: GEMINI_MODEL,
-          thinkingLevel,
-          reply: String(result.output_text || "").trim().slice(0, 30),
-        };
-      } catch (err) {
-        lastErr = err;
-      } finally {
-        if (timer) clearTimeout(timer);
+    let lastModel = modelOrder[0] || GEMINI_MODEL;
+    for (const model of modelOrder) {
+      const thinkingLevel = resolveThinkingLevel(model);
+      for (const { client, mode } of candidates) {
+        lastMode = mode;
+        lastModel = model;
+        try {
+          const result = await withTimeout(
+            client.interactions.create({
+              model,
+              input: "Reply with OK only.",
+              store: false,
+              generation_config: { thinking_level: thinkingLevel },
+            }),
+            8000,
+            `Gemini ${model}`
+          );
+          return {
+            status: "ok",
+            mode,
+            model,
+            thinkingLevel,
+            reply: String(result.output_text || "").trim().slice(0, 30),
+          };
+        } catch (err) {
+          lastErr = err;
+        }
       }
     }
     return {
       status: "error",
       mode: lastMode,
-      model: GEMINI_MODEL,
-      thinkingLevel,
+      model: lastModel,
+      thinkingLevel: resolveThinkingLevel(lastModel),
       error: lastErr?.message || "Unknown Gemini error",
       hint: "Enable Vertex AI API (aiplatform.googleapis.com) and grant roles/aiplatform.user",
     };
@@ -791,7 +826,8 @@ app.get("/api/gcp-check", async (_req, res) => {
     allLive: places.status === "ok" && streetView.status === "ok" && gemini.status === "ok",
     region: CLOUD_RUN_REGION,
     model: GEMINI_MODEL,
-    thinkingLevel: resolveThinkingLevel(GEMINI_MODEL),
+    fastModel: GEMINI_FAST_MODEL,
+    thinkingLevel: resolveThinkingLevel(GEMINI_FAST_MODEL),
     checks: { places, streetView, gemini },
   });
 });
@@ -928,6 +964,7 @@ app.post("/api/roulette", async (req, res) => {
       meta: {
         placesMode,
         aiMode,
+        aiModel: aiCopy?.aiModel || null,
         lang: safeLang,
         fallbackReason,
       },
