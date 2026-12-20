@@ -1,0 +1,855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UMEDA 10s — Hackathon Pitch Deck</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter+Tight:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+JP:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600&family=Shippori+Mincho:wght@400&display=swap"
+    rel="stylesheet"
+  />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: "#101012",
+            "surface-plan": "#19191b",
+            "surface-premier": "#171116",
+            "surface-control": "#1c1c1f",
+            ivory: "#f7f4ef",
+            "ivory-bright": "#fcfbf9",
+            "ink-soft": "#c2c2c1",
+            "ink-muted": "#a3a3a3",
+            "hairline-soft": "#28282a",
+            hairline: "#303032",
+            "aura-pink": "#e64468",
+            "aura-orange": "#e66121",
+            "accent-pink": "#fd429c",
+            "premier-pink": "#fd9fcb",
+            "tag-pink": "#421e32",
+            "tag-green": "#183526",
+            "accent-green": "#02d95c",
+          },
+          fontFamily: {
+            sans: ['"Inter Tight"', '"Noto Sans JP"', '"Noto Sans KR"', "sans-serif"],
+            serif: ['"Instrument Serif"', '"Shippori Mincho"', "Georgia", "serif"],
+            mono: ['"JetBrains Mono"', "monospace"],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #101012;
+      color: #f7f4ef;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Grainy atmospheric listening-room aura */
+    .aura-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .aura-glow {
+      position: absolute;
+      top: -180px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(1400px, 140vw);
+      height: 680px;
+      background:
+        radial-gradient(ellipse 46% 52% at 20% 34%, rgba(218, 152, 52, 0.24) 0%, transparent 70%),
+        radial-gradient(ellipse 44% 50% at 52% 28%, rgba(230, 97, 33, 0.20) 0%, transparent 72%),
+        radial-gradient(ellipse 48% 54% at 82% 36%, rgba(230, 68, 104, 0.20) 0%, transparent 72%);
+      filter: blur(48px);
+      transition: transform 0.6s ease, opacity 0.6s ease;
+    }
+    .aura-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.055;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-repeat: repeat;
+      background-size: 200px 200px;
+    }
+
+    .font-editorial {
+      font-family: "Instrument Serif", "Shippori Mincho", Georgia, serif;
+      font-weight: 400;
+      letter-spacing: -0.025em;
+    }
+
+    .deck-card {
+      background: rgba(25, 25, 27, 0.86);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid #303032;
+      border-radius: 24px;
+    }
+    .deck-card-premier {
+      background: rgba(23, 17, 22, 0.94);
+      border: 1px solid rgba(253, 159, 203, 0.30);
+      border-radius: 24px;
+    }
+    .btn-create {
+      background: linear-gradient(90deg, #e64468 0%, #e66121 100%);
+      color: #ffffff;
+      border-radius: 9999px;
+      font-weight: 500;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    .btn-create:hover { opacity: 0.92; }
+    .btn-create:active { transform: scale(0.985); }
+
+    .btn-ivory {
+      background: #f7f4ef;
+      color: #101012;
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+    .btn-ivory:hover { background: #fcfbf9; }
+
+    .btn-ghost {
+      background: transparent;
+      color: #fcfbf9;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 9999px;
+      font-weight: 500;
+    }
+    .btn-ghost:hover { background: rgba(255, 255, 255, 0.08); }
+
+    .tag-green {
+      background: #183526;
+      color: #02d95c;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .tag-pink {
+      background: #421e32;
+      color: #fd429c;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .badge-premier {
+      background: linear-gradient(90deg, #fcfbf9 0%, #fd9fcb 100%);
+      color: #000000;
+      border-radius: 9999px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 68px 40px 84px;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(14px);
+      transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .slide.active {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1160px;
+      max-height: 100%;
+    }
+
+    .arch-node {
+      background: #19191b;
+      border: 1px solid #303032;
+      border-radius: 16px;
+      padding: 12px 14px;
+    }
+    .arch-node-core {
+      background: rgba(25, 25, 27, 0.96);
+      border: 1px solid rgba(247, 244, 239, 0.32);
+      border-radius: 20px;
+      padding: 18px 20px;
+      box-shadow:
+        -24px 0 48px -28px rgba(218, 152, 52, 0.32),
+        24px 0 48px -28px rgba(230, 68, 104, 0.32);
+    }
+
+    .note-drawer {
+      position: fixed;
+      bottom: 72px;
+      left: 50%;
+      transform: translate(-50%, 18px);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease, visibility 0.2s ease;
+    }
+    .note-drawer.open {
+      transform: translate(-50%, 0);
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+  </style>
+</head>
+<body class="font-sans">
+  <!-- Aura Backdrop -->
+  <div class="aura-backdrop" aria-hidden="true">
+    <div id="aura-glow" class="aura-glow"></div>
+    <div class="aura-grain"></div>
+  </div>
+
+  <!-- Top Hairline Progress Bar -->
+  <div class="fixed top-0 inset-x-0 h-[2px] bg-hairline-soft z-50">
+    <div id="progress-bar" class="h-full bg-ivory transition-all duration-300" style="width: 20%;"></div>
+  </div>
+
+  <!-- Compact Header -->
+  <header class="fixed top-[2px] inset-x-0 h-[60px] px-8 flex items-center justify-between z-40">
+    <div class="flex items-center gap-3">
+      <span class="text-[13px] font-semibold tracking-[0.16em] uppercase text-ivory-bright">UMEDA 10s</span>
+      <span class="text-hairline">|</span>
+      <span class="text-[12px] text-ink-muted">GDG Greater Kwansai · Google Cloud Mini Hackathon in Osaka</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span id="slide-counter" class="font-mono text-[12px] text-ink-soft">01 / 05</span>
+    </div>
+  </header>
+
+  <!-- SLIDES WRAPPER -->
+  <main class="relative z-10 w-full h-full">
+
+    <!-- SLIDE 1: Cover & Empathy Hook + Live QR -->
+    <section class="slide active" data-slide="1">
+      <div class="slide-inner grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-8 space-y-6">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="tag-green"><span class="w-1.5 h-1.5 rounded-full bg-accent-green"></span>Live on Cloud Run</span>
+            <span class="text-[12px] font-medium px-2.5 py-0.5 rounded-[6px] bg-surface-control text-ink-soft border border-hairline">ULI70 × 100% GCP</span>
+          </div>
+
+          <h1 class="font-editorial text-[52px] xl:text-[72px] leading-[1.06] text-ivory">
+            <span class="block">迷わない梅田。</span>
+            <span class="block text-ink-soft">10秒で、次の一軒へ。</span>
+          </h1>
+
+          <p class="text-[17px] text-ink-soft max-w-[600px] leading-relaxed">
+            予算・人数・気分をひとこと入れるだけで、今すぐ向かえる梅田の実店舗をAIが選び、<br class="hidden sm:block" />
+            航空地図・徒歩ルート・半透明コンパス・入口写真まで一気通貫で案内するWebアプリ。
+          </p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div class="deck-card px-4 py-3.5">
+              <p class="font-mono text-[11px] text-ink-muted mb-1">PROBLEM 01</p>
+              <p class="text-[14px] text-ivory font-medium">店選びに20分迷う</p>
+              <p class="text-[12px] text-ink-muted mt-0.5">選択肢が多すぎて決まらない</p>
+            </div>
+            <div class="deck-card px-4 py-3.5">
+              <p class="font-mono text-[11px] text-ink-muted mb-1">PROBLEM 02</p>
+              <p class="text-[14px] text-ivory font-medium">梅田ダンジョンで迷う</p>
+              <p class="text-[12px] text-ink-muted mt-0.5">通常の地図だけでは方向が難しい</p>
+            </div>
+            <div class="deck-card px-4 py-3.5">
+              <p class="font-mono text-[11px] text-ink-muted mb-1">SOLUTION</p>
+              <p class="text-[14px] text-ivory font-medium">10秒決定 × 直感ナビ</p>
+              <p class="text-[12px] text-ink-muted mt-0.5">AIルーレット＋航空地図コンパス</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="lg:col-span-4 flex flex-col items-center">
+          <div class="deck-card p-6 text-center space-y-4 w-full max-w-[300px]">
+            <p class="text-[11px] font-mono tracking-[0.14em] uppercase text-ink-muted">Scan to Try Live</p>
+            <div class="bg-white p-3 rounded-[18px] inline-block">
+              <img
+                src="https://api.qrserver.com/v1/create-qr-code/?size=240x240&data=https://umeda-roulette-qseglbii5a-dt.a.run.app"
+                alt="UMEDA 10s Live App QR Code"
+                class="w-[196px] h-[196px] block"
+              />
+            </div>
+            <div class="space-y-1">
+              <p class="text-[13px] font-medium text-ivory">スマホで実機コンパス体験</p>
+              <p class="font-mono text-[10px] text-ink-muted break-all">umeda-roulette-qseglbii5a-dt.a.run.app</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: Live Demo Showcase -->
+    <section class="slide" data-slide="2">
+      <div class="slide-inner space-y-7">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="space-y-2">
+            <p class="font-mono text-[11px] tracking-[0.16em] uppercase text-ink-muted">02 · Live Demo Flow</p>
+            <h2 class="font-editorial text-[44px] xl:text-[56px] leading-[1.08] text-ivory">
+              見ていただく3つの体験
+            </h2>
+          </div>
+          <a
+            href="https://umeda-roulette-qseglbii5a-dt.a.run.app"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="btn-create h-[44px] px-6 text-[14px] inline-flex items-center gap-2"
+          >
+            <span>ライブデモを開く</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="deck-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-editorial text-[42px] leading-none text-ivory">01</span>
+              <span class="text-[11px] font-mono text-ink-muted">Places + Vertex AI</span>
+            </div>
+            <h3 class="text-[19px] font-medium text-ivory-bright">予算直接入力＆AIルーレット</h3>
+            <p class="text-[14px] text-ink-soft leading-relaxed">
+              「1,500円以内」「静か」「麺料理」など条件を直感タップ。実在する梅田の候補店舗をリアルタイム取得し、約1.7秒で最適なお店と推薦コメントを生成。
+            </p>
+            <div class="pt-2 border-t border-hairline-soft flex flex-wrap gap-1.5 text-[11px] text-ink-muted">
+              <span class="px-2 py-0.5 rounded-full border border-hairline">¥ 直接入力</span>
+              <span class="px-2 py-0.5 rounded-full border border-hairline">JP / KR 切替</span>
+              <span class="px-2 py-0.5 rounded-full border border-hairline">1.7秒応答</span>
+            </div>
+          </div>
+
+          <div class="deck-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-editorial text-[42px] leading-none text-ivory">02</span>
+              <span class="text-[11px] font-mono text-ink-muted">Maps Static + Routes</span>
+            </div>
+            <h3 class="text-[19px] font-medium text-ivory-bright">航空地図 × 徒歩ルート × コンパス</h3>
+            <p class="text-[14px] text-ink-soft leading-relaxed">
+              現在地(A)からお店(B)までの衛星航空写真に水色の徒歩ルートを重ね表示。上には半透明コンパスを重ね、地図だけ見る切替にも対応。
+            </p>
+            <div class="pt-2 border-t border-hairline-soft flex flex-wrap gap-1.5 text-[11px] text-ink-muted">
+              <span class="px-2 py-0.5 rounded-full border border-hairline">Hybrid航空図</span>
+              <span class="px-2 py-0.5 rounded-full border border-hairline">実徒歩距離・分</span>
+              <span class="px-2 py-0.5 rounded-full border border-hairline">北基準矢印</span>
+            </div>
+          </div>
+
+          <div class="deck-card p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="font-editorial text-[42px] leading-none text-ivory">03</span>
+              <span class="text-[11px] font-mono text-ink-muted">Street View + Gemini</span>
+            </div>
+            <h3 class="text-[19px] font-medium text-ivory-bright">入口プレビュー × 友達風3行案内</h3>
+            <p class="text-[14px] text-ink-soft leading-relaxed">
+              到着時の実際の入口写真をStreet Viewで事前表示。「北西へ140m」ではなく、友達に送るような3ステップの分かりやすい案内をAIが生成。
+            </p>
+            <div class="pt-2 border-t border-hairline-soft flex flex-wrap gap-1.5 text-[11px] text-ink-muted">
+              <span class="px-2 py-0.5 rounded-full border border-hairline">実際の入口</span>
+              <span class="px-2 py-0.5 rounded-full border border-hairline">方角ワード禁止</span>
+              <span class="px-2 py-0.5 rounded-full border border-hairline">Googleマップ連携</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="deck-card px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3 text-[13px] text-ink-soft">
+            <span class="tag-green">Demo Order</span>
+            <span>① 予算1,500円＋目的タグで抽選</span>
+            <span class="text-hairline">→</span>
+            <span>② 航空写真＋徒歩ルート＆コンパス表示</span>
+            <span class="text-hairline">→</span>
+            <span>③ Street View 入口確認</span>
+          </div>
+          <span class="font-mono text-[12px] text-ink-muted">~ 90 sec</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: 100% Google Cloud Architecture -->
+    <section class="slide" data-slide="3">
+      <div class="slide-inner space-y-6">
+        <div class="space-y-2">
+          <p class="font-mono text-[11px] tracking-[0.16em] uppercase text-ink-muted">03 · Google Cloud Architecture</p>
+          <h2 class="font-editorial text-[42px] xl:text-[54px] leading-[1.08] text-ivory">
+            フロントもバックエンドも、すべてGCPで完結
+          </h2>
+        </div>
+
+        <!-- Visual Architecture Diagram -->
+        <div class="grid grid-cols-12 gap-4 items-center">
+          <!-- Left: User & CI/CD -->
+          <div class="col-span-3 space-y-4">
+            <div class="arch-node space-y-1.5">
+              <div class="flex items-center gap-2 text-ivory text-[13px] font-medium">
+                <svg class="w-4 h-4 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                <span>Mobile Web / QR</span>
+              </div>
+              <p class="text-[11px] text-ink-muted leading-snug">HTTPS · GPS · 方位センサー<br />条件入力・半透明コンパス</p>
+            </div>
+            <div class="arch-node space-y-1.5">
+              <div class="flex items-center gap-2 text-ivory text-[13px] font-medium">
+                <svg class="w-4 h-4 text-ink-soft" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7"/><line x1="6" y1="9" x2="6" y2="21"/></svg>
+                <span>GitHub → Cloud Build</span>
+              </div>
+              <p class="text-[11px] text-ink-muted leading-snug">main push で自動ビルド＆デプロイ<br />CI/CD パイプライン構築済み</p>
+            </div>
+          </div>
+
+          <!-- Arrow Left -> Center -->
+          <div class="col-span-1 flex flex-col items-center justify-center gap-16 text-ink-muted">
+            <svg class="w-10 h-6" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="0" y1="12" x2="36" y2="12" />
+              <polyline points="29 6 36 12 29 18" />
+            </svg>
+            <svg class="w-10 h-6" viewBox="0 0 40 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <line x1="0" y1="12" x2="36" y2="12" />
+              <polyline points="29 6 36 12 29 18" />
+            </svg>
+          </div>
+
+          <!-- Center: Cloud Run -->
+          <div class="col-span-3">
+            <div class="arch-node-core text-center space-y-3">
+              <span class="tag-green"><span class="w-1.5 h-1.5 rounded-full bg-accent-green"></span>asia-northeast2</span>
+              <div>
+                <p class="text-[18px] font-medium text-ivory-bright">Cloud Run</p>
+                <p class="text-[11px] text-ink-muted">Osaka Region · Serverless</p>
+              </div>
+              <div class="space-y-1.5 text-[11px] text-ink-soft text-left pt-2 border-t border-hairline-soft">
+                <p>· Node.js Express + 静的SPA統合</p>
+                <p>· APIキーをサーバー側で安全管理</p>
+                <p>· Places / 画像メモリキャッシュ</p>
+                <p>· ADC認証でVertex AIへ安全接続</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Arrow Center -> Right -->
+          <div class="col-span-1 flex flex-col items-center justify-center text-ink-muted">
+            <svg class="w-10 h-48" viewBox="0 0 40 200" fill="none" stroke="currentColor" stroke-width="1.4">
+              <path d="M0 100 L18 100 L18 20 L36 20" />
+              <path d="M18 100 L18 60 L36 60" />
+              <path d="M18 100 L36 100" />
+              <path d="M18 100 L18 140 L36 140" />
+              <path d="M18 100 L18 180 L36 180" />
+            </svg>
+          </div>
+
+          <!-- Right: 5 GCP / Maps Services -->
+          <div class="col-span-4 space-y-2">
+            <div class="arch-node flex items-center justify-between py-2.5 px-3.5">
+              <div>
+                <p class="text-[13px] font-medium text-ivory">Places API (New)</p>
+                <p class="text-[11px] text-ink-muted">梅田の実在店舗・評価・写真を取得</p>
+              </div>
+              <span class="font-mono text-[10px] text-accent-green">LIVE</span>
+            </div>
+            <div class="arch-node flex items-center justify-between py-2.5 px-3.5 border-premier-pink/30">
+              <div>
+                <p class="text-[13px] font-medium text-ivory">Vertex AI (Gemini 3.5 Flash-Lite)</p>
+                <p class="text-[11px] text-ink-muted">選定・推薦一言・友達風3行案内</p>
+              </div>
+              <span class="font-mono text-[10px] text-accent-green">1.7s</span>
+            </div>
+            <div class="arch-node flex items-center justify-between py-2.5 px-3.5">
+              <div>
+                <p class="text-[13px] font-medium text-ivory">Routes API</p>
+                <p class="text-[11px] text-ink-muted">徒歩ルートpolyline・距離・所要時間</p>
+              </div>
+              <span class="font-mono text-[10px] text-accent-green">WALK</span>
+            </div>
+            <div class="arch-node flex items-center justify-between py-2.5 px-3.5">
+              <div>
+                <p class="text-[13px] font-medium text-ivory">Maps Static API</p>
+                <p class="text-[11px] text-ink-muted">Hybrid航空写真＋ルート線描画</p>
+              </div>
+              <span class="font-mono text-[10px] text-accent-green">PNG</span>
+            </div>
+            <div class="arch-node flex items-center justify-between py-2.5 px-3.5">
+              <div>
+                <p class="text-[13px] font-medium text-ivory">Street View Static API</p>
+                <p class="text-[11px] text-ink-muted">到着時の実際の入口写真を表示</p>
+              </div>
+              <span class="font-mono text-[10px] text-accent-green">JPG</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Performance & Credit Metrics -->
+        <div class="grid grid-cols-3 gap-4 pt-1">
+          <div class="deck-card px-5 py-3.5 flex items-baseline justify-between">
+            <div>
+              <p class="text-[12px] text-ink-muted">Vertex AI レスポンス高速化</p>
+              <p class="text-[11px] text-ink-muted">gemini-4-hydrogen → 3.5-flash-lite</p>
+            </div>
+            <span class="font-editorial text-[34px] text-ivory leading-none">22s→1.7s</span>
+          </div>
+          <div class="deck-card px-5 py-3.5 flex items-baseline justify-between">
+            <div>
+              <p class="text-[12px] text-ink-muted">連携GCPサービス数</p>
+              <p class="text-[11px] text-ink-muted">Run / Build / AI / Maps 4 API</p>
+            </div>
+            <span class="font-editorial text-[34px] text-ivory leading-none">7 Services</span>
+          </div>
+          <div class="deck-card px-5 py-3.5 flex items-baseline justify-between">
+            <div>
+              <p class="text-[12px] text-ink-muted">クレジット最適化</p>
+              <p class="text-[11px] text-ink-muted">TTLキャッシュ &amp; 最大3インスタンス</p>
+            </div>
+            <span class="font-editorial text-[34px] text-ivory leading-none">Safe Cap</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: ULI70 × 3-Hour Build Story -->
+    <section class="slide" data-slide="4">
+      <div class="slide-inner space-y-7">
+        <div class="space-y-2">
+          <p class="font-mono text-[11px] tracking-[0.16em] uppercase text-ink-muted">04 · Development Workflow</p>
+          <h2 class="font-editorial text-[42px] xl:text-[54px] leading-[1.08] text-ivory">
+            ULI70を活用し、3時間で本番品質へ
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Left: ULI70 Value -->
+          <div class="lg:col-span-5 deck-card p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <span class="text-[12px] font-mono tracking-[0.12em] uppercase text-ink-muted">Why ULI70</span>
+              <span class="tag-green">Workflow</span>
+            </div>
+            <h3 class="text-[22px] font-medium text-ivory-bright leading-snug">
+              ULI70で企画・UI・GCP統合を<br />並列に高速イテレーション
+            </h3>
+            <ul class="space-y-3.5 text-[14px] text-ink-soft leading-relaxed">
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-[12px] text-ivory pt-0.5">01</span>
+                <span><strong class="text-ivory font-medium">並列プロトタイピング</strong><br />UI改善（デザイン・入力UX）とGCPインフラ・API統合を同時並行で推進。</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-[12px] text-ivory pt-0.5">02</span>
+                <span><strong class="text-ivory font-medium">デザイン品質の即反映</strong><br />DESIGN.md ベースの統一UIを短時間で組み上げ、見た目まで妥協しない体験に。</span>
+              </li>
+              <li class="flex items-start gap-3">
+                <span class="font-mono text-[12px] text-ivory pt-0.5">03</span>
+                <span><strong class="text-ivory font-medium">実運用レベルの安全設計</strong><br />CI/CD自動化・APIキー制限・タイムアウト対策・高速モデル切替まで3時間で完了。</span>
+              </li>
+            </ul>
+          </div>
+
+          <!-- Right: Actual 3-Hour Timeline -->
+          <div class="lg:col-span-7 deck-card p-6 space-y-5">
+            <div class="flex items-center justify-between">
+              <span class="text-[12px] font-mono tracking-[0.12em] uppercase text-ink-muted">Today's Build Log</span>
+              <span class="font-mono text-[12px] text-ink-soft">13:40 → 16:00</span>
+            </div>
+
+            <div class="divide-y divide-hairline-soft">
+              <div class="py-3.5 first:pt-1 flex items-start gap-5">
+                <span class="font-mono text-[13px] text-ivory shrink-0 w-14">13:40</span>
+                <div class="space-y-0.5">
+                  <p class="text-[15px] font-medium text-ivory-bright">MVP設計・コア実装</p>
+                  <p class="text-[13px] text-ink-muted">Node.js Express + 単一HTML + Places API / Vertex AI / Street View 連携基盤</p>
+                </div>
+              </div>
+              <div class="py-3.5 flex items-start gap-5">
+                <span class="font-mono text-[13px] text-ivory shrink-0 w-14">14:10</span>
+                <div class="space-y-0.5">
+                  <p class="text-[15px] font-medium text-ivory-bright">UI刷新 &amp; Cloud Run 初デプロイ</p>
+                  <p class="text-[13px] text-ink-muted">ダークエディトリアルUI適用、大阪リージョン(asia-northeast2)へHTTPS公開</p>
+                </div>
+              </div>
+              <div class="py-3.5 flex items-start gap-5">
+                <span class="font-mono text-[13px] text-ivory shrink-0 w-14">14:45</span>
+                <div class="space-y-0.5">
+                  <p class="text-[15px] font-medium text-ivory-bright">GitHub CI/CD &amp; 13倍高速化</p>
+                  <p class="text-[13px] text-ink-muted">git push 自動デプロイ構築、Gemini 3.5 Flash-Lite 優先化で 22s → 1.7s 達成</p>
+                </div>
+              </div>
+              <div class="py-3.5 last:pb-1 flex items-start gap-5">
+                <span class="font-mono text-[13px] text-accent-green shrink-0 w-14">15:50</span>
+                <div class="space-y-0.5">
+                  <p class="text-[15px] font-medium text-ivory-bright">予算直接入力 &amp; 航空地図ルート完成</p>
+                  <p class="text-[13px] text-ink-muted">Maps Static API・Routes API 追加有効化、実GPS徒歩ルート＆半透明コンパス稼働確認</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: Business Model — Lucky Spot × Google Ads O2O + Closing QR -->
+    <section class="slide" data-slide="5">
+      <div class="slide-inner space-y-6">
+        <div class="space-y-2">
+          <p class="font-mono text-[11px] tracking-[0.16em] uppercase text-ink-muted">05 · Business Model &amp; Future Vision</p>
+          <h2 class="font-editorial text-[42px] xl:text-[54px] leading-[1.08] text-ivory">
+            「広告」を「嬉しい当選」に変える O2O モデル
+          </h2>
+        </div>
+
+        <!-- 3-step Loop -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="deck-card p-5 space-y-2">
+            <span class="tag-pink">01 · Advertisers</span>
+            <h3 class="text-[17px] font-medium text-ivory-bright">Google Ads 地域キャンペーン</h3>
+            <p class="text-[13px] text-ink-soft leading-relaxed">
+              アイドルタイム（14〜17時）や雨の日の空席を埋めたい飲食店が、エリア・時間帯を指定してPR枠へ出稿。
+            </p>
+          </div>
+          <div class="deck-card p-5 space-y-2">
+            <span class="font-mono text-[11px] text-ink-muted">02 · Smart Matching</span>
+            <h3 class="text-[17px] font-medium text-ivory-bright">条件一致時だけルーレットに登場</h3>
+            <p class="text-[13px] text-ink-soft leading-relaxed">
+              ユーザーの予算・人数・距離に本当に合う店舗のみ確率を軽くブースト。嫌われる強制広告にならない設計。
+            </p>
+          </div>
+          <div class="deck-card p-5 space-y-2">
+            <span class="tag-green">03 · Visit Conversion</span>
+            <h3 class="text-[17px] font-medium text-ivory-bright">特典当選 → そのまま来店送客</h3>
+            <p class="text-[13px] text-ink-soft leading-relaxed">
+              当選すると即席クーポンを表示し、航空地図・コンパスで「迷わず来店」まで直結。高い来店転換率を実現。
+            </p>
+          </div>
+        </div>
+
+        <!-- Lucky Spot Mockup + Closing QR -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <div class="lg:col-span-7 deck-card-premier p-6 flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="badge-premier">PR・ラッキースポット当選</span>
+                <span class="tag-pink">Google Ads × O2O</span>
+              </div>
+              <span class="font-mono text-[18px] text-ivory">29:45</span>
+            </div>
+            <div class="space-y-1.5">
+              <h3 class="text-[24px] font-medium text-ivory-bright">ドリンク1杯無料 / 人気トッピング無料</h3>
+              <p class="text-[14px] text-ink-soft leading-relaxed">
+                ルーレットで選ばれた瞬間に30分限定特典を提示。ユーザーにとっては「広告」ではなく「ラッキーな当たり体験」に変わります。
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-premier-pink/15 text-[12px] text-ink-muted">
+              <span>今後の拡張: Firestore で人気ランキング集計 · 店舗別来店計測</span>
+              <span class="font-mono text-premier-pink">Mock UI Ready</span>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 deck-card p-5 flex items-center gap-5">
+            <div class="bg-white p-2.5 rounded-[16px] shrink-0">
+              <img
+                src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://umeda-roulette-qseglbii5a-dt.a.run.app"
+                alt="UMEDA 10s Closing QR Code"
+                class="w-[132px] h-[132px] block"
+              />
+            </div>
+            <div class="space-y-2.5">
+              <p class="font-editorial text-[26px] leading-[1.15] text-ivory">ご清聴<br /><span class="whitespace-nowrap">ありがとうございます</span></p>
+              <p class="text-[13px] text-ink-soft">イベント後のご飯・カフェ探しに<br />ぜひ使ってみてください。</p>
+              <a
+                href="https://umeda-roulette-qseglbii5a-dt.a.run.app"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-ivory h-[36px] px-4 text-[13px] inline-flex items-center gap-1.5"
+              >
+                <span>アプリを開く</span>
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Collapsible Korean Presenter Script Drawer (toggle with N) -->
+  <aside
+    id="note-drawer"
+    class="note-drawer w-[min(920px,92vw)] deck-card p-5 z-50 border border-ivory/25"
+    aria-hidden="true"
+  >
+    <div class="flex items-center justify-between mb-2">
+      <div class="flex items-center gap-2">
+        <span class="font-mono text-[11px] px-2 py-0.5 rounded bg-surface-control text-ivory border border-hairline">KR SCRIPT</span>
+        <span id="note-timing" class="text-[12px] text-ink-muted font-mono"></span>
+      </div>
+      <button id="note-close-btn" type="button" class="text-[12px] text-ink-muted hover:text-ivory">닫기 (N)</button>
+    </div>
+    <p id="note-content" class="text-[14px] text-ivory leading-relaxed"></p>
+  </aside>
+
+  <!-- Bottom Floating Control Dock -->
+  <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 z-40 flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-plan/90 backdrop-blur-md border border-hairline">
+    <button id="prev-btn" type="button" class="btn-ghost h-[34px] w-[34px] inline-flex items-center justify-center" aria-label="Previous slide">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+
+    <div id="dots-container" class="flex items-center gap-1.5 px-2"></div>
+
+    <button id="next-btn" type="button" class="btn-ghost h-[34px] w-[34px] inline-flex items-center justify-center" aria-label="Next slide">
+      <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+
+    <span class="w-[1px] h-5 bg-hairline mx-1"></span>
+
+    <button id="notes-btn" type="button" class="btn-ghost h-[34px] px-3 text-[12px] inline-flex items-center gap-1.5">
+      <span>대본 (N)</span>
+    </button>
+
+    <button id="fs-btn" type="button" class="btn-ghost h-[34px] px-3 text-[12px] inline-flex items-center gap-1.5">
+      <span>전체화면 (F)</span>
+    </button>
+
+    <a
+      href="https://umeda-roulette-qseglbii5a-dt.a.run.app"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="btn-ivory h-[34px] px-3.5 text-[12px] inline-flex items-center gap-1"
+    >
+      <span>Live App</span>
+      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg>
+    </a>
+  </nav>
+
+  <script>
+    const NOTES = [
+      {
+        timing: "0:00 – 0:25 (약 25초) · 공감 훅",
+        text: "안녕하세요! 해커톤 끝나고 우메다에서 뭐 먹을지 고르다 20분 날리고, 막상 골라도 '우메다 던전'에서 길 잃어본 적 있으시죠? 그래서 10초 만에 지금 갈 수 있는 실제 가게를 골라주고, 항공 지도와 나침반으로 바로 안내하는 'UMEDA 10s'를 만들었습니다. 오른쪽 QR 코드로 지금 직접 열어보실 수 있습니다.",
+      },
+      {
+        timing: "0:25 – 1:50 (약 85초) · 라이브 데모",
+        text: "바로 라이브 데모를 보여드리겠습니다. [라이브 데모 열기 클릭] ① 예산 1,500엔을 직접 입력하고 목적 태그를 고르면 1.7초 만에 우메다 실매장이 뽑힙니다. ② 항공 사진 버튼으로 내 위치(A)부터 가게(B)까지 실제 도보 경로와 반투명 나침반을 띄우고 '지도만 보기' 토글도 보여드립니다. ③ 아래 Street View 입구 사진과 친구 스타일 3줄 길안내로 길치도 헤매지 않습니다.",
+      },
+      {
+        timing: "1:50 – 2:25 (약 35초) · GCP 아키텍처",
+        text: "프론트부터 백엔드까지 100% Google Cloud로 구성했습니다. GitHub에 푸시하면 Cloud Build가 오사카 리전 Cloud Run으로 자동 배포합니다. Cloud Run이 API 키를 보호하면서 Places API로 실매장을 찾고, Vertex AI Gemini 3.5 Flash-Lite로 선정·추천·길안내를 22초에서 1.7초로 13배 줄였습니다. 도보 경로는 Routes API와 Maps Static API, 입구 사진은 Street View API로 이어집니다.",
+      },
+      {
+        timing: "2:25 – 2:45 (약 20초) · ULI70 활용",
+        text: "3시간 안에 이 수준까지 완성할 수 있었던 비결은 ULI70을 활용한 병렬 작업이었습니다. UI 디자인 개선과 GCP 백엔드·CI/CD·API 통합을 동시에 빠르게 반복했고, 캐싱과 타임아웃 폴백 같은 실운영 안전장치까지 넣을 수 있었습니다.",
+      },
+      {
+        timing: "2:45 – 3:15 (약 30초) · 럭키 스팟 × 광고 & 마무리",
+        text: "마지막으로 비즈니스 확장입니다. Google Ads 지역 캠페인과 결합해 한산한 시간대 빈자리를 채우고 싶은 가게를 조건에 맞을 때만 룰렛 후보에 살짝 올려줍니다. 유저는 광고가 아니라 '음료 1잔 무료' 같은 럭키 스팟 당첨으로 체감하고, 항공 지도·나침반으로 실제 방문까지 이어집니다. 오늘 해커톤 끝난 뒤 우메다 밥·카페 찾을 때 꼭 한번 돌려보세요. 감사합니다!",
+      },
+    ];
+
+    const slides = Array.from(document.querySelectorAll(".slide"));
+    const dotsContainer = document.getElementById("dots-container");
+    const counter = document.getElementById("slide-counter");
+    const progressBar = document.getElementById("progress-bar");
+    const auraGlow = document.getElementById("aura-glow");
+    const noteDrawer = document.getElementById("note-drawer");
+    const noteTiming = document.getElementById("note-timing");
+    const noteContent = document.getElementById("note-content");
+
+    let current = 0;
+    let notesOpen = false;
+
+    slides.forEach((_, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "h-1.5 rounded-full transition-all duration-200";
+      btn.setAttribute("aria-label", `Slide ${idx + 1}`);
+      btn.onclick = () => goTo(idx);
+      dotsContainer.appendChild(btn);
+    });
+
+    function render() {
+      slides.forEach((s, i) => s.classList.toggle("active", i === current));
+      counter.textContent = `${String(current + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+
+      // Subtle aura shift per slide
+      const offsets = [-60, -25, 0, 35, 60];
+      auraGlow.style.transform = `translateX(calc(-50% + ${offsets[current] || 0}px))`;
+
+      Array.from(dotsContainer.children).forEach((dot, i) => {
+        dot.className =
+          i === current
+            ? "h-1.5 w-6 rounded-full bg-ivory transition-all duration-200"
+            : "h-1.5 w-1.5 rounded-full bg-hairline hover:bg-ink-muted transition-all duration-200";
+      });
+
+      noteTiming.textContent = NOTES[current].timing;
+      noteContent.textContent = NOTES[current].text;
+    }
+
+    function goTo(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      render();
+    }
+
+    function toggleNotes(force) {
+      notesOpen = typeof force === "boolean" ? force : !notesOpen;
+      noteDrawer.classList.toggle("open", notesOpen);
+      noteDrawer.setAttribute("aria-hidden", String(!notesOpen));
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    }
+
+    document.getElementById("prev-btn").onclick = () => goTo(current - 1);
+    document.getElementById("next-btn").onclick = () => goTo(current + 1);
+    document.getElementById("notes-btn").onclick = () => toggleNotes();
+    document.getElementById("note-close-btn").onclick = () => toggleNotes(false);
+    document.getElementById("fs-btn").onclick = toggleFullscreen;
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+        e.preventDefault();
+        goTo(current + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        e.preventDefault();
+        goTo(current - 1);
+      } else if (e.key.toLowerCase() === "n") {
+        toggleNotes();
+      } else if (e.key.toLowerCase() === "f") {
+        toggleFullscreen();
+      } else if (e.key >= "1" && e.key <= String(slides.length)) {
+        goTo(Number(e.key) - 1);
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
