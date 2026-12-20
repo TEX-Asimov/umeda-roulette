@@ -1,0 +1,21 @@
+{
+  "name": "umeda-roulette",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Umeda 10s Roulette — 100% GCP Hackathon MVP (Cloud Run, Places API New, Vertex AI Gemini, Street View Static API)",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "check:gcp": "node scripts/check-gcp.mjs",
+    "pack:deploy": "powershell -ExecutionPolicy Bypass -File scripts/pack-deploy.ps1"
+  },
+  "dependencies": {
+    "@google/genai": "^3.12.0",
+    "dotenv": "^16.6.1",
+    "express": "^5.1.0"
+  }
+}
