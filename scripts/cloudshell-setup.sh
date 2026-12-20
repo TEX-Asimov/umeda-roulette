@@ -100,6 +100,8 @@ gcloud services enable \
   aiplatform.googleapis.com \
   places.googleapis.com \
   street-view-image-backend.googleapis.com \
+  static-maps-backend.googleapis.com \
+  routes.googleapis.com \
   apikeys.googleapis.com || echo "Warning: some APIs could not be enabled automatically — continuing..."
 
 # 4. Create or reuse restricted Google Maps API key
@@ -112,6 +114,7 @@ EXISTING_KEY_NAME="$(gcloud services api-keys list \
 
 if [[ -n "$EXISTING_KEY_NAME" ]]; then
   echo "Reusing existing key: $KEY_DISPLAY_NAME"
+  echo "For aerial walking maps, check that this key allows Maps Static API and Routes API."
   MAPS_API_KEY="$(gcloud services api-keys get-key-string "$EXISTING_KEY_NAME" --format='value(keyString)' 2>/dev/null || true)"
 else
   set +e
@@ -119,6 +122,8 @@ else
     --display-name="$KEY_DISPLAY_NAME" \
     --api-target=service=places.googleapis.com \
     --api-target=service=street-view-image-backend.googleapis.com \
+    --api-target=service=static-maps-backend.googleapis.com \
+    --api-target=service=routes.googleapis.com \
     --format='value(response.name)' 2>/dev/null)"
   KEY_RC=$?
   set -e
@@ -129,7 +134,7 @@ fi
 
 if [[ -z "$MAPS_API_KEY" ]]; then
   echo "Note: could not auto-create Maps API key via CLI (you can create one in Console -> Credentials)."
-  echo "Paste an existing Google Maps API key (Places API New + Street View Static API), or press Enter to continue in Demo fallback mode:"
+  echo "Paste an existing Google Maps API key (Places API New + Street View Static API + Maps Static API + Routes API), or press Enter to continue in Demo fallback mode:"
   read -r -p "GOOGLE_MAPS_API_KEY: " MAPS_API_KEY
 fi
 

@@ -1,0 +1,68 @@
+html:has(#nav-dialog[open]) { overflow: hidden; }
+#nav-dialog {
+  width: min(540px, 96vw);
+  margin: auto;
+  max-height: 96dvh;
+  padding: 16px;
+  border-radius: 24px;
+  color: #163f39;
+  background: #fffdf8;
+  font-size: 18px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+#nav-dialog::backdrop { background: #10383290; }
+#nav-dialog > * + * { margin-top: 12px; }
+.nav-head, .nav-actions { display: flex; align-items: center; gap: 12px; }
+.nav-head { justify-content: space-between; }
+.nav-head form { flex: none; }
+.nav-actions button { flex: 1; }
+#nav-name, #nav-direction { font-weight: 700; font-size: 21px; }
+#nav-dialog button, #nav-external { min-height: 48px; padding: 8px 14px; }
+#nav-external { display: grid; place-items: center; text-align: center; }
+#nav-warning, #nav-status, #nav-demo { font-size: 16px; }
+#nav-demo { background: #fff1c7; padding: 8px; border-radius: 12px; }
+#nav-frame {
+  position: relative;
+  aspect-ratio: 420 / 380;
+  background: #e5f2ec;
+  display: grid;
+  place-items: center;
+}
+#nav-frame:has(#nav-map[hidden] + #nav-dial[hidden]) { display: none; }
+#nav-map { width: 100%; }
+#nav-dial {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: clamp(106px, 34%, 158px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffffffe0;
+  border: 3px solid #133432;
+  box-shadow: 0 3px 12px #0003;
+  pointer-events: none;
+}
+#nav-map[hidden] + #nav-dial { inset: 0; margin: auto; width: 55%; }
+#nav-north { position: absolute; left: 50%; transform: translateX(-50%); font-weight: 700; font-size: 16px; }
+#nav-arrow {
+  position: absolute;
+  inset: 21%;
+  background: #c13518;
+  clip-path: polygon(50% 0, 96% 55%, 62% 55%, 62% 96%, 38% 96%, 38% 55%, 4% 55%);
+}
+#nav-dial::after {
+  content: "";
+  position: absolute;
+  inset: -9%;
+  background: #0058bc;
+  transform: rotate(var(--heading));
+  clip-path: polygon(50% 0, 42% 14%, 58% 14%);
+  display: none;
+}
+#nav-dial.has-heading::after { display: block; }
+@media (max-width: 380px) {
+  #nav-dialog { padding: 12px; }
+  #nav-dialog button { padding-inline: 8px; font-size: 16px; }
+}

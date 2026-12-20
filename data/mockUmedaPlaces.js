@@ -18,7 +18,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["1000", "2000", "any"],
     parties: ["solo", "group"],
     purposes: ["quick30", "hearty"],
-    keywords: ["うどん", "そば", "出汁", "早い", "우동", "소바", "국물", "빠른", "따뜻"],
+    keywords: ["麺料理", "면 요리", "うどん", "そば", "出汁", "早い", "우동", "소바", "국물", "빠른", "따뜻"],
     accentColor: "#FF6B35",
     ja: {
       name: "新梅田 立ち食いだしの蔵",
@@ -56,7 +56,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["1000", "2000", "any"],
     parties: ["solo", "group"],
     purposes: ["quick30", "hearty"],
-    keywords: ["カレー", "辛い", "スパイス", "ランチ", "카레", "매운", "매콤", "스파이스", "향신료"],
+    keywords: ["駅近", "역 근처", "カレー", "辛い", "スパイス", "ランチ", "카레", "매운", "매콤", "스파이스", "향신료"],
     accentColor: "#F59E0B",
     ja: {
       name: "駅前スパイス食堂 カルダモン堂",
@@ -170,7 +170,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["1000", "2000", "any"],
     parties: ["solo", "group"],
     purposes: ["cafe", "quick30"],
-    keywords: ["カフェ", "コーヒー", "静か", "作業", "甘い", "카페", "커피", "조용한", "디저트", "작업"],
+    keywords: ["スイーツ", "디저트", "カフェ", "コーヒー", "静か", "作業", "甘い", "카페", "커피", "조용한", "작업"],
     accentColor: "#8B5CF6",
     ja: {
       name: "茶屋町ロースタリー 灯",
@@ -208,7 +208,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["2000", "any"],
     parties: ["solo", "group"],
     purposes: ["cafe"],
-    keywords: ["カフェ", "珈琲", "ジャズ", "ケーキ", "落ち着く", "카페", "재즈", "케이크", "조용", "휴식"],
+    keywords: ["スイーツ", "디저트", "カフェ", "珈琲", "ジャズ", "ケーキ", "落ち着く", "카페", "재즈", "케이크", "조용", "휴식"],
     accentColor: "#6366F1",
     ja: {
       name: "東梅田レコード＆喫茶 ノクターン",
@@ -246,7 +246,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["2000", "any"],
     parties: ["solo", "group", "afterparty"],
     purposes: ["hearty", "quick30"],
-    keywords: ["串カツ", "大阪", "揚げ物", "쿠시카츠", "튀김", "오사카"],
+    keywords: ["駅近", "역 근처", "현지 명물", "串カツ", "大阪", "揚げ物", "쿠시카츠", "튀김", "오사카"],
     accentColor: "#F97316",
     ja: {
       name: "梅田串カツ まるサク",
@@ -284,7 +284,7 @@ export const MOCK_UMEDA_PLACES = [
     budgets: ["2000", "any"],
     parties: ["group", "afterparty", "solo"],
     purposes: ["hearty"],
-    keywords: ["お好み焼き", "焼きそば", "鉄板", "粉もん", "오코노미야키", "야키소바", "철판", "든든"],
+    keywords: ["大阪名物", "현지 명물", "お好み焼き", "焼きそば", "鉄板", "粉もん", "오코노미야키", "야키소바", "철판", "든든"],
     accentColor: "#D97706",
     ja: {
       name: "お初天神 鉄板ぼて福",
@@ -357,10 +357,11 @@ export const SPONSORED_COUPONS = [
 ];
 
 export function filterMockPlaces({ budget = "any", party = "solo", purpose = "quick30", mood = "", excludeIds = [] }) {
-  const moodNorm = String(mood || "").trim().toLowerCase();
+  const preferences = new Set(String(mood || "").toLowerCase().split(/[,、]/).map(text => text.trim()).filter(Boolean));
   const excludeSet = new Set(Array.isArray(excludeIds) ? excludeIds : []);
 
-  const affordable = MOCK_UMEDA_PLACES.filter(place => place.budgets.includes(budget));
+  const tier = budget === "any" ? "any" : Number(budget) < 2000 ? "1000" : "2000";
+  const affordable = MOCK_UMEDA_PLACES.filter(place => place.budgets.includes(tier));
   const pool = affordable.length ? affordable : MOCK_UMEDA_PLACES;
   const matching = pool.filter(place => place.parties.includes(party) && place.purposes.includes(purpose));
   const candidates = matching.length ? matching : pool;
@@ -372,7 +373,7 @@ export function filterMockPlaces({ budget = "any", party = "solo", purpose = "qu
       score += 3;
     }
 
-    if (moodNorm) {
+    for (const moodNorm of preferences) {
       const hit = place.keywords.some((kw) => moodNorm.includes(kw.toLowerCase()) || kw.toLowerCase().includes(moodNorm));
       if (hit) score += 6;
       const hay = `${place.ja.name} ${place.ja.category} ${place.ko.name} ${place.ko.category}`.toLowerCase();

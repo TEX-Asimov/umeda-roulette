@@ -320,11 +320,11 @@ function buildSearchQuery({ budget, party, purpose, mood, lang }) {
   }
 
   if (purpose === "quick30") parts.push("早い");
-  if (purpose === "hearty" && purpose !== "cafe") parts.push("人気");
-  if (budget === "1000") parts.push("安い");
+  if (purpose === "hearty") parts.push("ゆっくり食事 テーブル席");
+  if (budget !== "any") parts.push("一人" + budget + "円以内");
 
   if (mood && String(mood).trim()) {
-    parts.push(String(mood).trim().slice(0, 40));
+    parts.push(Array.from(String(mood).trim()).slice(0, 120).join(""));
   }
 
   return parts.join(" ");
@@ -407,8 +407,8 @@ async function fetchLivePlaces({ budget, party, purpose, mood, lat, lng, lang })
   const languageCode = lang === "ko" ? "ko" : "ja";
 
   let priceLevels = [];
-  if (budget === "1000") priceLevels = ["PRICE_LEVEL_INEXPENSIVE"];
-  else if (budget === "2000") {
+  if (Number(budget) <= 1000) priceLevels = ["PRICE_LEVEL_INEXPENSIVE"];
+  else if (Number(budget) <= 2500) {
     priceLevels = ["PRICE_LEVEL_INEXPENSIVE", "PRICE_LEVEL_MODERATE"];
   }
 
@@ -421,7 +421,7 @@ async function fetchLivePlaces({ budget, party, purpose, mood, lat, lng, lang })
     priceLevels,
   });
 
-  if (places.length < 3 && priceLevels.length > 0) {
+  if (places.length === 0 && priceLevels.length > 0) {
     places = await callPlacesSearchText({
       textQuery,
       languageCode,
@@ -847,6 +847,10 @@ app.post("/api/roulette", async (req, res) => {
       forceDemo = false,
     } = req.body || {};
 
+    if (budget !== "any" && (!(typeof budget === "string" || typeof budget === "number") ||
+        !/^[1-9][0-9]{0,5}$/.test(String(budget)))) {
+      return res.status(400).json({ error: "Invalid budget in yen" });
+    }
     const safeLang = lang === "ko" ? "ko" : "ja";
     const origin = parseValidOrigin(lat, lng);
     const excludeSet = new Set(Array.isArray(excludeIds) ? excludeIds : []);
@@ -976,6 +980,72 @@ app.post("/api/roulette", async (req, res) => {
 });
 
 // Street View Static API Proxy with SVG fallback
+function mapPoint(point) {
+  if (!Number.isFinite(point?.lat) || !Number.isFinite(point?.lng) ||
+      Math.abs(point.lat) > 90 || Math.abs(point.lng) > 180) return null;
+  return { latitude: point.lat, longitude: point.lng };
+}
+
+async function walkingRoute(origin, destination) {
+  const response = await fetch("https://routes.googleapis.com/directions/v2:computeRoutes", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "X-Goog-Api-Key": GOOGLE_MAPS_API_KEY,
+      "X-Goog-FieldMask": "routes.distanceMeters,routes.duration,routes.polyline.encodedPolyline",
+    },
+    body: JSON.stringify({
+      origin: { location: { latLng: origin } },
+      destination: { location: { latLng: destination } },
+      travelMode: "WALK",
+    }),
+    signal: AbortSignal.timeout(4500),
+  });
+  if (!response.ok) return null;
+  return (await response.json()).routes?.[0];
+}
+
+app.post("/api/walking-map", async (req, res) => {
+  res.set("Cache-Control", "private, no-store");
+  const origin = mapPoint(req.body?.origin);
+  const destination = mapPoint(req.body?.destination);
+  if (!origin || !destination) return res.sendStatus(400);
+  if (!GOOGLE_MAPS_API_KEY) return res.sendStatus(503);
+
+  // A missing route still leaves the two locations visible on the map.
+  const route = await walkingRoute(origin, destination).catch(() => null);
+  const map = new URL("https://maps.googleapis.com/maps/api/staticmap");
+  const params = map.searchParams;
+  params.set("maptype", "hybrid");
+  params.set("size", "420x380");
+  params.set("scale", "2");
+  params.set("language", req.body.lang === "ko" ? "ko" : "ja");
+  params.append("markers", `color:blue|label:A|${origin.latitude},${origin.longitude}`);
+  params.append("markers", `color:red|label:B|${destination.latitude},${destination.longitude}`);
+  params.set("key", GOOGLE_MAPS_API_KEY);
+  if (route?.polyline?.encodedPolyline) {
+    params.set("path", "weight:6|color:0x00e5ffff|enc:" + route.polyline.encodedPolyline);
+    if (map.href.length > 16000) params.delete("path");
+  }
+  try {
+    const image = await fetch(map, { signal: AbortSignal.timeout(6000) });
+    const type = image.headers.get("content-type");
+    if (!image.ok || !type?.startsWith("image/") || image.headers.has("x-staticmap-api-warning")) {
+      return res.sendStatus(502);
+    }
+    const bytes = Buffer.from(await image.arrayBuffer());
+    if (params.has("path")) {
+      res.set("X-Walking-Route", "yes");
+      if (Number.isFinite(route.distanceMeters)) res.set("X-Walking-Meters", String(route.distanceMeters));
+      const seconds = parseFloat(route.duration);
+      if (Number.isFinite(seconds)) res.set("X-Walking-Minutes", String(Math.ceil(seconds / 60)));
+    }
+    res.type(type).send(bytes);
+  } catch {
+    res.sendStatus(502);
+  }
+});
+
 app.get("/api/streetview", async (req, res) => {
   const lat = Number(req.query.lat);
   const lng = Number(req.query.lng);
